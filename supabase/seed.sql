@@ -60,6 +60,3 @@ begin
   return query select v_empresa, v_dueno, v_sede;
 end;
 $$;
-
-grant usage on schema pruebas to authenticated, anon;
-grant execute on all functions in schema pruebas to authenticated, anon;

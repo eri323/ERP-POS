@@ -1,6 +1,6 @@
 -- Membresías: el alta y el cambio de rol y sedes solo los hace el dueño, desde funciones.
 begin;
-select plan(44);
+select plan(45);
 
 -- Fixture (como postgres): empresa A con sedes A1 y A2, empresa B con sede B1, y usuarios sin
 -- empresa: vendedor_a, nuevo y sin_empresa.
@@ -38,9 +38,9 @@ grant execute on function pg_temp.fx(text) to authenticated, anon;
 
 -- 1. Perfiles automáticos: todo usuario nuevo de auth.users tiene perfil.
 select is(
-  (select nombre from public.perfiles where id = pg_temp.fx('nuevo')),
-  'nuevo@prueba.test',
-  'un usuario nuevo tiene perfil, con el email como nombre si no trae uno'
+  (select count(*) from public.perfiles where id = pg_temp.fx('nuevo')),
+  1::bigint,
+  'un usuario nuevo tiene perfil'
 );
 
 insert into auth.users (id, email, aud, role, instance_id, raw_user_meta_data)
@@ -267,6 +267,15 @@ select is(
   (select count(*) from public.perfiles where id <> pg_temp.fx('sin_empresa')),
   0::bigint,
   'sin empresa: no ve perfiles de otros'
+);
+
+-- 9b. Perfil sin nombre en los metadatos: queda '' y no copia el correo.
+reset role;
+insert into fx (clave, id) values ('sin_nombre', pruebas.crear_usuario('sin_nombre@prueba.test'));
+select is(
+  (select nombre from public.perfiles where id = pg_temp.fx('sin_nombre')),
+  '',
+  'perfil sin nombre en metadatos queda vacío, no copia el correo'
 );
 
 -- 10. Anónimo: no ejecuta las funciones.

@@ -459,6 +459,19 @@ Todas validan `empresa_actual()`, el rol, la sede del usuario y `empresa_puede_o
 - [x] **Importación de catálogo desde CSV** — *decidido 2026-11-21:* entra en la fase 2, con
       `importar_productos` (todo o nada).
 - [x] **Aviso de mora** — *decidido 2026-11-21:* lo ve solo el `dueno`. El vendedor no.
+- [x] **Funciones sin permiso por defecto** — *decidido 2026-11-21:* la migración
+      `20261121000100` revoca `execute` de `PUBLIC` sobre las funciones nuevas (`for role
+      postgres`). Toda función nueva necesita un `grant execute` explícito al rol que la usa;
+      si no, nadie puede llamarla.
+- [x] **Quien sale de la empresa** — *decidido 2026-11-21:* desactivar una membresía deja al
+      usuario atado a esa empresa (`UNIQUE (usuario_id)` y nada se borra). Quien se va necesita
+      una cuenta nueva. Pendiente para más adelante: liberar la membresía, con una tabla de
+      historial.
+- [x] **El seed y el esquema `pruebas` son solo locales** — *decidido 2026-11-21:* nunca correr
+      `supabase db push --include-seed` contra la nube ni activar Branching con el seed. El esquema
+      `pruebas` no tiene grants para `anon` ni `authenticated`: los tests lo llaman como `postgres`.
+- [x] **Perfil sin nombre** — *decidido 2026-11-21:* queda en `''`, no se copia el correo. El
+      correo no se le muestra al resto de la empresa. Migración `20261121000400`.
 - [ ] **Login de vendedores sin correo** — *propuesta 2026-11-21:* usuario + PIN creados por el
       dueño, con un correo interno generado por la plataforma. ⚠️ Sin verificar que Supabase Auth
       lo permita bien (PIN corto vs. política de contraseñas). Se resuelve en la fase 1.

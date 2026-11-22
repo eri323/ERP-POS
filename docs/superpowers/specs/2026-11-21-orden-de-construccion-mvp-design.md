@@ -45,7 +45,7 @@ facturas, pantalla de administración de plataforma (los pagos de suscripción s
 
 ## Fases
 
-1. **Base multiempresa.** `planes`, `suscripciones`, `empresa_modulos`, `empresas`, `sedes`,
+1. **Base multiempresa.** *(Hecha 2026-11-21.)* `planes`, `suscripciones`, `empresa_modulos`, `empresas`, `sedes`,
    `perfiles`, `membresias`, `membresia_sedes`, `empresa_actual()`, `empresa_puede_operar()`,
    `estado_suscripcion()`. RLS en todo. Tests: aislamiento A/B, sede A1 contra A2, tabla sin RLS,
    el usuario no puede editar su rol.

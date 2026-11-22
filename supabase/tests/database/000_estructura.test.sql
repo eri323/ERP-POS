@@ -1,5 +1,5 @@
 begin;
-select plan(3);
+select plan(4);
 
 select is(
   (select count(*) from pg_tables where schemaname = 'public' and not rowsecurity),
@@ -31,6 +31,18 @@ select is(
       and privilege_type in ('DELETE', 'TRUNCATE')),
   0::bigint,
   'nadie borra desde la API'
+);
+
+select is(
+  (select count(*)
+     from pg_class c
+     join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public'
+      and c.relkind in ('r', 'p', 'v', 'm', 'f')
+      and (has_table_privilege('anon', c.oid, 'SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER')
+        or has_any_column_privilege('anon', c.oid, 'SELECT, INSERT, UPDATE, REFERENCES'))),
+  0::bigint,
+  'anon no tiene ningún privilegio sobre las tablas de public'
 );
 
 select * from finish();
