@@ -1,6 +1,6 @@
 -- Suscripción: el estado se deriva de las fechas; crear_empresa deja la empresa en prueba.
 begin;
-select plan(28);
+select plan(32);
 
 -- Fixture (como postgres): una empresa con su dueño y un vendedor.
 create temp table fx (clave text primary key, id uuid not null);
@@ -29,9 +29,16 @@ grant execute on function pg_temp.fx(text) to authenticated, anon;
 select results_eq(
   format($$select es_prueba, periodo_inicio, periodo_fin, cancelada_en is null
              from public.suscripciones where empresa_id = %L$$, pg_temp.fx('empresa')),
-  format($$values (true, %L::date, %L::date, true)$$, pg_temp.hoy(), pg_temp.hoy() + 14),
-  'crear_empresa deja una suscripción en prueba de 14 días'
+  format($$values (true, %L::date, %L::date, true)$$, pg_temp.hoy(), pg_temp.hoy() + 13),
+  'crear_empresa deja una prueba de 14 días contando el de alta'
 );
+
+select is(public.estado_suscripcion(pg_temp.fx('empresa'), pg_temp.hoy() + 13), 'prueba',
+  'recién creada: el día 14 sigue en prueba');
+select is(public.estado_suscripcion(pg_temp.fx('empresa'), pg_temp.hoy() + 14), 'restringida',
+  'recién creada: el día 15 ya no es prueba');
+select is(public.estado_suscripcion(pg_temp.fx('empresa'), null), 'prueba',
+  'fecha NULL se toma como hoy');
 
 select results_eq(
   format($$select rol from public.membresias where usuario_id = %L$$, pg_temp.fx('dueno')),
@@ -58,6 +65,7 @@ select is(public.estado_suscripcion(pg_temp.fx('empresa'), '2027-01-01'), 'suspe
 update public.suscripciones set es_prueba = false where empresa_id = pg_temp.fx('empresa');
 
 select is(public.estado_suscripcion(pg_temp.fx('empresa'), '2026-12-01'), 'activa', 'pagada: último día activa');
+select is(public.estado_suscripcion(pg_temp.fx('empresa'), '2026-12-02'), 'en_mora', 'pagada: día 1 en mora');
 select is(public.estado_suscripcion(pg_temp.fx('empresa'), '2026-12-06'), 'en_mora', 'pagada: día 5 en mora');
 select is(public.estado_suscripcion(pg_temp.fx('empresa'), '2026-12-07'), 'restringida', 'pagada: día 6 restringida');
 select is(public.estado_suscripcion(pg_temp.fx('empresa'), '2026-12-31'), 'restringida', 'pagada: día 30 restringida');

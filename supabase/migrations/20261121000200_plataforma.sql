@@ -13,7 +13,7 @@ create table public.planes (
   modulos_incluidos text[] not null default '{}',
   max_sedes         int check (max_sedes > 0),     -- null = sin límite
   max_usuarios      int check (max_usuarios > 0),  -- null = sin límite
-  dias_prueba       int not null default 14 check (dias_prueba >= 0),
+  dias_prueba       int not null default 14 check (dias_prueba >= 1),
   dias_mora         int not null default 5 check (dias_mora >= 0),
   dias_restringida  int not null default 30,
   dias_retencion    int not null default 90 check (dias_retencion >= 0),
@@ -93,7 +93,7 @@ grant select on public.planes, public.suscripciones, public.empresa_modulos
 --   no es_prueba y 1 <= d <= dias_mora           -> en_mora
 --   no es_prueba y dias_mora < d <= restringida  -> restringida
 --   d > dias_restringida                         -> suspendida
--- NULL si la empresa no tiene suscripción.
+-- p_fecha NULL se toma como hoy (Bogotá). NULL si la empresa no tiene suscripción.
 create function public.estado_suscripcion(
   p_empresa_id uuid,
   p_fecha      date default (now() at time zone 'America/Bogota')::date
@@ -105,16 +105,19 @@ security definer
 set search_path = ''
 as $$
   select case
-           when s.cancelada_en is not null                    then 'cancelada'
-           when p_fecha - s.periodo_fin <= 0                   then
+           when s.cancelada_en is not null  then 'cancelada'
+           when x.d <= 0                    then
              case when s.es_prueba then 'prueba' else 'activa' end
-           when p_fecha - s.periodo_fin > p.dias_restringida   then 'suspendida'
-           when s.es_prueba                                    then 'restringida'
-           when p_fecha - s.periodo_fin <= p.dias_mora         then 'en_mora'
-           else                                                     'restringida'
+           when x.d > p.dias_restringida    then 'suspendida'
+           when s.es_prueba                 then 'restringida'
+           when x.d <= p.dias_mora          then 'en_mora'
+           else                                  'restringida'
          end
     from public.suscripciones s
     join public.planes p on p.id = s.plan_id
+   cross join lateral (
+     select coalesce(p_fecha, (now() at time zone 'America/Bogota')::date) - s.periodo_fin as d
+   ) x
    where s.empresa_id = p_empresa_id;
 $$;
 
@@ -189,7 +192,8 @@ grant execute on function public.mi_estado_operativo() to authenticated;
 -- ---------------------------------------------------------------------------
 -- 4. Alta de empresas. Solo service_role: el alta de tiendas la hace la plataforma.
 -- ---------------------------------------------------------------------------
--- Crea, todo o nada: empresa, sede tienda, membresía dueno, suscripción en prueba y los
+-- Crea, todo o nada: empresa, sede tienda, membresía dueno, suscripción en prueba (dias_prueba
+-- días contando el de alta: periodo_fin = hoy + dias_prueba - 1) y los
 -- módulos del plan (origen = 'plan'). El perfil del dueño no lo toca.
 create function public.crear_empresa(
   p_dueno_id    uuid,
@@ -234,7 +238,7 @@ begin
   values (v_empresa, p_dueno_id, 'dueno');
 
   insert into public.suscripciones (empresa_id, plan_id, es_prueba, periodo_inicio, periodo_fin)
-  values (v_empresa, v_plan.id, true, v_hoy, v_hoy + v_plan.dias_prueba);
+  values (v_empresa, v_plan.id, true, v_hoy, v_hoy + v_plan.dias_prueba - 1);
 
   insert into public.empresa_modulos (empresa_id, modulo, origen)
   select distinct v_empresa, m.modulo, 'plan'
