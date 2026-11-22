@@ -36,7 +36,7 @@ begin
 end;
 $$;
 
--- Empresa con una sede tienda y su dueño (con perfil y membresía 'dueno'), dada de alta con
+-- Empresa con una sede tienda y su dueño (perfil por el trigger, membresía 'dueno'), dada de alta con
 -- public.crear_empresa, como lo hace la plataforma. Queda en prueba desde hoy.
 create or replace function pruebas.crear_empresa_de_prueba(p_nombre text)
 returns table (empresa_id uuid, dueno_id uuid, sede_id uuid)
@@ -50,7 +50,8 @@ begin
   v_dueno := pruebas.crear_usuario(
     'dueno.' || replace(gen_random_uuid()::text, '-', '') || '@prueba.test');
 
-  insert into public.perfiles (id, nombre) values (v_dueno, 'Dueño ' || p_nombre);
+  -- El perfil lo crea el trigger de auth.users; aquí solo se le pone un nombre legible.
+  update public.perfiles set nombre = 'Dueño ' || p_nombre where id = v_dueno;
 
   v_empresa := public.crear_empresa(v_dueno, p_nombre, null, null, p_nombre || ' principal');
 
