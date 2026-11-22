@@ -4,8 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Estado del proyecto
 
-**Fase de diseño. Todavía no hay código, ni `package.json`, ni migraciones.** No hay comandos de
-build, lint ni test. Cuando se cree el proyecto, agrégalos aquí, incluido cómo correr un solo test.
+**Fase 1 en marcha: base de datos multiempresa en Supabase local.** Comandos (Docker corriendo):
+
+- `npx supabase start`: levanta Supabase local.
+- `npm run db:reset`: aplica migraciones y el seed (`supabase/seed.sql`, con el esquema `pruebas`).
+- `npm run db:test`: corre todos los tests pgTAP de `supabase/tests/database/`.
+- `npx supabase test db supabase/tests/database/010_aislamiento.test.sql`: un solo archivo de test.
+
+`.claude/verify-cmd` contiene `npm run db:test`.
 
 ERP con POS integrado para **tiendas de mostrador**, como producto propio para venderle a varios
 negocios. Es multitenant: una sola base de datos para todas las empresas. Es un proyecto aparte de

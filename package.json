@@ -1,0 +1,11 @@
+{
+  "name": "erp-pos",
+  "private": true,
+  "scripts": {
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db"
+  },
+  "devDependencies": {
+    "supabase": "3.2.0"
+  }
+}
