@@ -96,7 +96,8 @@ create schema privado;
 revoke all on schema privado from public;
 grant usage on schema privado to authenticated;
 
--- Empresa de la membresía activa del usuario, o NULL si no tiene. Nunca falla por NULL.
+-- Empresa de la membresía activa del usuario, o NULL si no tiene, o si la membresía o la empresa
+-- están inactivas. Nunca falla por NULL.
 create function privado.empresa_actual()
 returns uuid
 language sql
@@ -106,11 +107,13 @@ set search_path = ''
 as $$
   select m.empresa_id
     from public.membresias m
+    join public.empresas e on e.id = m.empresa_id
    where m.usuario_id = (select auth.uid())
-     and m.activa;
+     and m.activa
+     and e.activa;
 $$;
 
--- Rol de la membresía activa del usuario, o NULL.
+-- Rol de la membresía activa del usuario, o NULL. Misma regla que empresa_actual().
 create function privado.rol_actual()
 returns text
 language sql
@@ -120,11 +123,14 @@ set search_path = ''
 as $$
   select m.rol
     from public.membresias m
+    join public.empresas e on e.id = m.empresa_id
    where m.usuario_id = (select auth.uid())
-     and m.activa;
+     and m.activa
+     and e.activa;
 $$;
 
--- true si la sede es de la empresa del usuario y él es dueño o tiene la sede asignada.
+-- true si la sede está activa, es de la empresa (activa) del usuario y él es dueño o tiene la
+-- sede asignada. Una sede inactiva no la opera nadie, ni el dueño.
 create function privado.puede_operar_en_sede(p_sede_id uuid)
 returns boolean
 language sql
@@ -135,11 +141,15 @@ as $$
   select exists (
     select 1
       from public.membresias m
+      join public.empresas e
+        on e.id = m.empresa_id
       join public.sedes s
         on s.empresa_id = m.empresa_id
        and s.id = p_sede_id
      where m.usuario_id = (select auth.uid())
        and m.activa
+       and e.activa
+       and s.activa
        and (m.rol = 'dueno'
             or exists (select 1
                          from public.membresia_sedes ms
