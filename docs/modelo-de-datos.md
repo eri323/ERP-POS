@@ -85,7 +85,7 @@ decide qué módulos tiene prendidos una empresa.
 | Tabla | Columnas clave | Notas |
 |---|---|---|
 | `planes` | `id`, `codigo`, `nombre`, `precio_mensual`, `modulos_incluidos` (text[]), `max_sedes`, `max_usuarios`, `dias_prueba`, `dias_mora`, `dias_restringida`, `dias_retencion`, `activo` | De plataforma, sin `empresa_id` |
-| `suscripciones` | `id`, `empresa_id`, `plan_id`, `estado` (`prueba`, `activa`, `en_mora`, `restringida`, `suspendida`, `cancelada`), `periodo_inicio`, `periodo_fin`, `gracia_hasta` | Una vigente por empresa |
+| `suscripciones` | `id`, `empresa_id`, `plan_id`, `es_prueba`, `periodo_inicio`, `periodo_fin`, `cancelada_en` | **Una fila por empresa** (`unique (empresa_id)`). No guarda el estado: lo calcula `estado_suscripcion()`. Renovar = mover `periodo_fin`. La ve solo el `dueno` (*decidido 2026-11-21*: reemplaza `estado` y `gracia_hasta`) |
 | `empresa_modulos` | `empresa_id`, `modulo`, `activo`, `origen` (`plan`, `manual`) | **Única fuente** de qué está prendido. El plan solo la siembra |
 
 **Estados y qué puede hacer la empresa en cada uno** (*decidido 2026-11-21*):
@@ -475,3 +475,6 @@ Todas validan `empresa_actual()`, el rol, la sede del usuario y `empresa_puede_o
       usan `venta_pagos` con la `caja_sesion_id` del día en que llegan, sin tocar el resto.
 - [x] **Estados de suscripción** — *decidido 2026-11-21:* 14 días de prueba, 5 de mora, restringida
       hasta el día 30 y suspendida después. El estado se deriva de las fechas. Sección 2.
+- [x] **Columnas de `suscripciones`** — *decidido 2026-11-21:* una fila por empresa con
+      `es_prueba`, `periodo_inicio`, `periodo_fin` y `cancelada_en`; salen `estado` y
+      `gracia_hasta`. Los plazos de gracia viven en el plan. Sección 2.
