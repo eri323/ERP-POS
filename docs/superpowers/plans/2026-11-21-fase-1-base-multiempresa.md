@@ -35,7 +35,7 @@ con `search_path = ''`. No hay código de app en esta fase.
   (`public.empresas`, `auth.uid()`).
 - En políticas, envolver la función: `using (empresa_id = (select privado.empresa_actual()))`.
 - Errores: `raise exception using errcode = 'P0001', message = '<codigo>'`. Códigos de esta fase:
-  `no_autenticado`, `rol_no_permitido`, `usuario_ya_tiene_empresa`, `sede_no_valida`,
+  `no_autenticado` (*no se lanza: un usuario sin sesión recibe `rol_no_permitido`*), `rol_no_permitido`, `usuario_ya_tiene_empresa`, `sede_no_valida`,
   `membresia_no_valida`, `no_puede_cambiarse_a_si_mismo`, `rol_no_valido`.
 - Fecha de "hoy" para la suscripción: `(now() at time zone 'America/Bogota')::date`.
 

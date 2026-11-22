@@ -97,7 +97,7 @@ decide qué módulos tiene prendidos una empresa.
 | `en_mora` | Días 1 a 5 después de `periodo_fin` | Todo, con aviso en pantalla |
 | `restringida` | Días 6 a 30. También la prueba que vence sin pago, sin pasar por mora | Consultar y exportar. No vende ni abre caja, **pero sí cierra la caja que tenga abierta** |
 | `suspendida` | Día 31 en adelante | Solo exportar sus datos (Ley 1581: los datos son suyos) |
-| `cancelada` | La empresa pide irse, o lleva 90 días suspendida | Exportar durante 90 días; después se borran sus datos |
+| `cancelada` | La empresa pide irse. *Pendiente, no implementado en la fase 1:* pasar sola a `cancelada` tras 90 días suspendida (`dias_retencion` aún no se usa) | Exportar durante 90 días; después se borran sus datos |
 
 Reglas:
 
@@ -472,9 +472,21 @@ Todas validan `empresa_actual()`, el rol, la sede del usuario y `empresa_puede_o
       `pruebas` no tiene grants para `anon` ni `authenticated`: los tests lo llaman como `postgres`.
 - [x] **Perfil sin nombre** — *decidido 2026-11-21:* queda en `''`, no se copia el correo. El
       correo no se le muestra al resto de la empresa. Migración `20261121000400`.
+- [x] **`service_role` y los libros** — *decidido 2026-11-21:* `service_role` conserva
+      `update`, `delete` y `truncate` sobre las tablas de `public` (valor por defecto de Supabase).
+      Antes de crear la primera tabla de libro en la fase 2 (`movimientos_inventario`,
+      `movimientos_caja`, `auditoria`) hay que revocárselos también a `service_role` y ampliar el
+      test 000.
+- [x] **Dueño de tablas y funciones** — *decidido 2026-11-21:* las tablas y funciones son de
+      `postgres`, que se salta RLS, y las funciones `SECURITY DEFINER` dependen de eso. Nunca
+      activar `force row level security` sin revisarlas antes.
+- [x] **`consulta` no opera en una sede** — *decidido 2026-11-21:* `puede_operar_en_sede` da
+      `false` para el rol `consulta`, aunque tenga la sede asignada: solo lee, no vende ni abre
+      caja. Migración `20261121000500`.
 - [ ] **Login de vendedores sin correo** — *propuesta 2026-11-21:* usuario + PIN creados por el
       dueño, con un correo interno generado por la plataforma. ⚠️ Sin verificar que Supabase Auth
-      lo permita bien (PIN corto vs. política de contraseñas). Se resuelve en la fase 1.
+      lo permita bien (PIN corto vs. política de contraseñas). *Movido a la fase 2 (2026-11-21):* se
+      resuelve con un spike antes de hacer la pantalla de login.
 - [ ] **¿Una tienda no responsable de IVA está obligada a facturar electrónicamente?** Si no lo
       está, la fase de Factus deja de ser obligatoria para el mercado de la v1 y el aviso de la
       sección 15 cambia. Ojo: si está en el régimen simple, puede que sí tenga que facturar.

@@ -1,6 +1,6 @@
 -- Membresías: el alta y el cambio de rol y sedes solo los hace el dueño, desde funciones.
 begin;
-select plan(45);
+select plan(49);
 
 -- Fixture (como postgres): empresa A con sedes A1 y A2, empresa B con sede B1, y usuarios sin
 -- empresa: vendedor_a, nuevo y sin_empresa.
@@ -277,6 +277,23 @@ select is(
   '',
   'perfil sin nombre en metadatos queda vacío, no copia el correo'
 );
+
+-- 9c. Consulta: solo lee, no opera en ninguna sede aunque la tenga asignada.
+reset role;
+insert into fx (clave, id) values ('consulta_a', pruebas.crear_usuario('consulta_a@prueba.test'));
+select pruebas.actuar_como(pg_temp.fx('a_dueno'));
+select lives_ok(
+  format($$select public.asignar_membresia(%L, 'consulta', array[%L]::uuid[])$$,
+         pg_temp.fx('consulta_a'), pg_temp.fx('a1')),
+  'el dueño de A da de alta a un usuario de consulta en A1'
+);
+
+reset role;
+select pruebas.actuar_como(pg_temp.fx('consulta_a'));
+select is(privado.rol_actual(), 'consulta', 'consulta_a tiene rol consulta');
+select ok(not privado.puede_operar_en_sede(pg_temp.fx('a1')),
+  'consulta no opera en A1 aunque la tenga asignada');
+select is((select count(*) from public.sedes), 2::bigint, 'consulta sí lee las sedes de su empresa');
 
 -- 10. Anónimo: no ejecuta las funciones.
 reset role;

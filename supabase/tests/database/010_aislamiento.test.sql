@@ -1,6 +1,6 @@
 -- Aislamiento entre empresas: un usuario de A no ve ni toca nada de B.
 begin;
-select plan(21);
+select plan(23);
 
 -- Fixture (como postgres): empresas A y B, y un usuario sin membresía.
 create temp table fx (clave text primary key, id uuid not null);
@@ -17,11 +17,78 @@ select x.clave, x.id
 
 insert into fx (clave, id) values ('sin_empresa', pruebas.crear_usuario('sin_empresa@prueba.test'));
 
+-- B también tiene un vendedor asignado a su sede, para que membresia_sedes de B no esté vacía.
+insert into fx (clave, id) values ('b_vendedor', pruebas.crear_usuario('vendedor_b@prueba.test'));
+
+with m as (
+  insert into public.membresias (empresa_id, usuario_id, rol)
+  select e.id, u.id, 'vendedor'
+    from (select id from fx where clave = 'b_empresa') e,
+         (select id from fx where clave = 'b_vendedor') u
+  returning id, empresa_id
+)
+insert into public.membresia_sedes (empresa_id, membresia_id, sede_id)
+select m.empresa_id, m.id, (select id from fx where clave = 'b_sede') from m;
+
+-- El plan base no incluye módulos, así que crear_empresa deja empresa_modulos vacía: B prende uno.
+insert into public.empresa_modulos (empresa_id, modulo, origen)
+select id, 'retoma', 'manual' from fx where clave = 'b_empresa';
+
+-- Todas las tablas de public con empresa_id, calculadas aquí (como postgres) para no depender de
+-- qué columnas ve el rol que prueba.
+create temp table tablas_empresa as
+select c.table_name::text as tabla
+  from information_schema.columns c
+  join information_schema.tables t
+    on t.table_schema = c.table_schema and t.table_name = c.table_name and t.table_type = 'BASE TABLE'
+ where c.table_schema = 'public' and c.column_name = 'empresa_id';
+
+-- Tablas (de la lista) que tienen filas con empresa_id distinto de p_empresa. Sin SECURITY DEFINER:
+-- corre con el rol actual, así que aplica RLS.
+create function pg_temp.tablas_con_filas_ajenas(p_empresa uuid) returns text[]
+language plpgsql stable as $$
+declare
+  v_tabla text;
+  v_n     bigint;
+  v_res   text[] := '{}';
+begin
+  for v_tabla in select tabla from tablas_empresa order by tabla loop
+    execute format('select count(*) from public.%I where empresa_id <> $1', v_tabla) into v_n using p_empresa;
+    if v_n > 0 then v_res := v_res || v_tabla; end if;
+  end loop;
+  return v_res;
+end;
+$$;
+
+-- Tablas (de la lista) donde p_empresa no tiene ninguna fila: si hay alguna, la prueba sería vacía.
+create function pg_temp.tablas_sin_filas_de(p_empresa uuid) returns text[]
+language plpgsql stable as $$
+declare
+  v_tabla text;
+  v_n     bigint;
+  v_res   text[] := '{}';
+begin
+  for v_tabla in select tabla from tablas_empresa order by tabla loop
+    execute format('select count(*) from public.%I where empresa_id = $1', v_tabla) into v_n using p_empresa;
+    if v_n = 0 then v_res := v_res || v_tabla; end if;
+  end loop;
+  return v_res;
+end;
+$$;
+
 create function pg_temp.fx(p_clave text) returns uuid
 language sql stable as $$ select id from fx where clave = p_clave $$;
 
-grant select on fx to authenticated, anon;
+grant select on fx, tablas_empresa to authenticated, anon;
 grant execute on function pg_temp.fx(text) to authenticated, anon;
+grant execute on function pg_temp.tablas_con_filas_ajenas(uuid) to authenticated, anon;
+
+-- 0. Que la prueba genérica no sea vacía: B tiene filas en cada tabla con empresa_id.
+select is(
+  pg_temp.tablas_sin_filas_de(pg_temp.fx('b_empresa')),
+  '{}'::text[],
+  'B tiene filas en todas las tablas con empresa_id'
+);
 
 -- 1. Dueño de A: solo ve lo suyo.
 select pruebas.actuar_como(pg_temp.fx('a_dueno'));
@@ -60,6 +127,13 @@ select is(privado.empresa_actual(), pg_temp.fx('a_empresa'), 'empresa_actual() d
 select is(privado.rol_actual(), 'dueno', 'rol_actual() del dueño de A es dueno');
 select ok(privado.puede_operar_en_sede(pg_temp.fx('a_sede')), 'el dueño de A opera en su sede');
 select ok(not privado.puede_operar_en_sede(pg_temp.fx('b_sede')), 'el dueño de A no opera en la sede de B');
+
+-- 1b. Genérico: ninguna tabla de public con empresa_id muestra al dueño de A filas de otra empresa.
+select is(
+  pg_temp.tablas_con_filas_ajenas(pg_temp.fx('a_empresa')),
+  '{}'::text[],
+  'el dueño de A no ve filas de otra empresa en ninguna tabla con empresa_id'
+);
 
 -- 2. Dueño de A: no escribe en B.
 select throws_ok(

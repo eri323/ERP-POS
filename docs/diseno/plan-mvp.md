@@ -166,6 +166,15 @@ toast que se va.
 | `pagos_incompletos` | Panel de cobro | "Faltan $ 12.000 por cobrar." |
 | `codigo_duplicado` | Campo | "Ese código ya es de Cargador 20W. Un código solo puede ser de un producto." |
 | `imei_duplicado` | Lista de IMEI | "Este IMEI ya está en el inventario (entró en la compra del 2 de dic.)." |
+| `rol_no_valido` | Campo de rol | "Ese rol no se puede asignar. Elige admin de sede, vendedor o consulta." |
+| `usuario_no_existe` | Campo del usuario | "No encontramos a ese usuario. Revisa que ya tenga cuenta." |
+| `usuario_ya_tiene_empresa` | Campo del usuario | "Esta persona ya pertenece a una empresa y no se puede agregar a otra." |
+| `sede_no_valida` | Campo de sedes | "Una de las sedes elegidas no existe o no es de tu empresa. Revisa la lista." |
+| `membresia_no_valida` | En la acción | "No encontramos a esa persona en tu empresa. Actualiza la lista e intenta de nuevo." |
+| `no_puede_cambiarse_a_si_mismo` | En la acción | "No puedes cambiar tu propio rol ni tus sedes. Pídeselo a otro administrador." |
+| `datos_incompletos` | Formulario | "Faltan datos. Completa los campos marcados." |
+| `plan_no_existe` | Alta de empresa (plataforma) | "El plan elegido no existe o ya no está activo." |
+| `accion_no_valida` | En la acción | "No pudimos hacer esto. Recarga la pantalla e intenta de nuevo." |
 | Cualquier otro | Donde ocurrió | "No se pudo guardar. Intenta de nuevo; si se repite, escríbenos con este código: 7F3A." El código sirve para buscarlo en los registros |
 
 ## 6. Pantallas y sus estados
