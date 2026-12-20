@@ -90,12 +90,15 @@ export const Buscador = forwardRef<HTMLInputElement, Props>(function Buscador({ 
           onChange={ev => { setTexto(ev.target.value); setActivo(0); setAviso('') }}
           onKeyDown={alTeclear}
           placeholder={estado.seriales.length ? 'Código de barras, IMEI o nombre' : 'Código de barras o nombre'}
-          className="h-14 w-full rounded-panel border border-borde-control bg-superficie pl-12 pr-4 text-lg placeholder:text-texto-2/70"
+          className="campo h-14 w-full rounded-panel pl-12 pr-24 text-lg placeholder:text-texto-2/70"
         />
+        <span aria-hidden className="pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 items-center gap-1.5 text-xs text-texto-2 sm:flex">
+          <kbd className="tecla">Enter</kbd> agrega
+        </span>
       </div>
 
       {verLista && (
-        <ul id={idLista} role="listbox" aria-label="Resultados" className="absolute inset-x-0 top-full z-10 mt-1 max-h-80 overflow-auto rounded-panel border border-borde bg-superficie p-1 shadow-lg">
+        <ul id={idLista} role="listbox" aria-label="Resultados" className="flotante menu-abrir absolute inset-x-0 top-full z-10 mt-2 max-h-80 overflow-auto p-1.5">
           {resultados.map((r, i) => {
             const p = estado.productos.find(x => x.id === r.productoId)!
             return (
@@ -106,13 +109,13 @@ export const Buscador = forwardRef<HTMLInputElement, Props>(function Buscador({ 
                 aria-selected={i === activo}
                 onMouseDown={ev => { ev.preventDefault(); seleccionar(i) }}
                 onMouseEnter={() => setActivo(i)}
-                className={`flex cursor-pointer items-center justify-between gap-4 rounded-control px-3 py-2.5 ${i === activo ? 'bg-acento-suave' : ''}`}
+                className={`flex cursor-pointer items-center justify-between gap-4 rounded-control px-3 py-2.5 transition-colors duration-100 ${i === activo ? 'bg-acento-suave text-texto' : ''}`}
               >
                 <span>
                   {r.etiqueta}
                   {r.imei && <span className="ml-2 font-mono text-sm text-texto-2">{agruparImei(r.imei)}</span>}
                 </span>
-                <span className="cifra text-texto-2">{formatearPesos(p.presentaciones[0].precio)}{p.control === 'peso' ? ' / kg' : ''}</span>
+                <span className="cifra font-medium text-texto-2">{formatearPesos(p.presentaciones[0].precio)}{p.control === 'peso' ? ' / kg' : ''}</span>
               </li>
             )
           })}
@@ -120,7 +123,7 @@ export const Buscador = forwardRef<HTMLInputElement, Props>(function Buscador({ 
       )}
 
       {pendiente?.tipo === 'peso' && (
-        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-panel border border-acento bg-acento-suave p-3">
+        <div className="entrar mt-3 flex flex-wrap items-center gap-3 rounded-panel border border-acento/30 bg-acento-suave p-4">
           <label htmlFor="kg" className="font-medium">¿Cuántos kg de {pendiente.producto.nombre}?</label>
           <input
             id="kg"
@@ -131,15 +134,15 @@ export const Buscador = forwardRef<HTMLInputElement, Props>(function Buscador({ 
             onChange={ev => setKg(ev.target.value)}
             onKeyDown={ev => { if (ev.key === 'Enter') agregarPeso(); if (ev.key === 'Escape') cerrarPendiente() }}
             placeholder="0,75"
-            className="cifra h-10 w-28 rounded-control border border-borde-control bg-superficie px-3 text-right"
+            className="campo cifra h-10 w-28 rounded-control px-3 text-right"
           />
-          <button type="button" onClick={agregarPeso} className="h-10 rounded-control bg-acento px-4 font-semibold text-sobre-acento">Agregar</button>
-          <button type="button" onClick={cerrarPendiente} className="h-10 rounded-control px-3 text-texto-2 hover:bg-panel">Cancelar</button>
+          <button type="button" onClick={agregarPeso} className="boton-primario h-10 rounded-control px-4 font-semibold">Agregar</button>
+          <button type="button" onClick={cerrarPendiente} className="h-10 rounded-control px-3 text-texto-2 transition-colors hover:bg-superficie hover:text-texto">Cancelar</button>
         </div>
       )}
 
       {pendiente?.tipo === 'imei' && (
-        <div className="mt-3 rounded-panel border border-acento bg-acento-suave p-3" onKeyDown={ev => { if (ev.key === 'Escape') cerrarPendiente() }}>
+        <div className="entrar mt-3 rounded-panel border border-acento/30 bg-acento-suave p-4" onKeyDown={ev => { if (ev.key === 'Escape') cerrarPendiente() }}>
           <p className="font-medium">Escanea el IMEI de la caja o elige uno de {pendiente.producto.nombre}:</p>
           {imeisDisponibles.length === 0
             ? <p className="mt-2 text-texto-2">No quedan equipos de este modelo en la tienda.</p>
@@ -153,14 +156,14 @@ export const Buscador = forwardRef<HTMLInputElement, Props>(function Buscador({ 
                     aria-selected={false}
                     autoFocus={i === 0}
                     onClick={() => { onAgregar({ productoId: s.productoId, presentacionId: pendiente.producto.presentaciones[0].id, cantidad: 1, imei: s.imei }, 'serial'); cerrarPendiente() }}
-                    className="h-10 rounded-control border border-borde-control bg-superficie px-3 font-mono text-sm hover:border-acento"
+                    className="boton-secundario h-10 rounded-control px-3 font-mono text-sm"
                   >
                     {agruparImei(s.imei)}
                   </button>
                 ))}
               </div>
             )}
-          <button type="button" onClick={cerrarPendiente} className="mt-2 h-9 rounded-control px-2 text-sm text-texto-2 hover:bg-panel">Cancelar</button>
+          <button type="button" onClick={cerrarPendiente} className="mt-3 h-9 rounded-control px-2 text-sm text-texto-2 transition-colors hover:bg-superficie hover:text-texto">Cancelar</button>
         </div>
       )}
 

@@ -21,10 +21,13 @@ interface Props {
 export function VentaCobrada({ venta, negocio, onFacturada, siguiente, onSiguiente }: Props) {
   return (
     <>
-      <div>
-        <h2 className="flex items-center gap-2 text-xl font-semibold text-exito"><CheckCircle2 aria-hidden className="size-6" />Venta {venta.numero} cobrada</h2>
-        <dl className="cifra mt-4 grid grid-cols-[1fr_auto] gap-y-1">
-          <dt className="text-texto-2">Total</dt><dd className="text-right font-semibold">{formatearPesos(venta.total)}</dd>
+      <div className="entrar">
+        <h2 className="flex items-center gap-3 text-xl font-semibold">
+          <span className="grid size-10 place-items-center rounded-full bg-exito-suave text-exito"><CheckCircle2 aria-hidden className="size-6" /></span>
+          Venta {venta.numero} cobrada
+        </h2>
+        <dl className="cifra mt-5 grid grid-cols-[1fr_auto] gap-y-1.5 rounded-panel bg-panel p-4">
+          <dt className="text-texto-2">Total</dt><dd className="text-right text-lg font-semibold">{formatearPesos(venta.total)}</dd>
           {venta.pagos.map((p, i) => (
             <div key={i} className="contents"><dt className="text-texto-2">{MEDIO[p.medio] ?? p.medio}</dt><dd className="text-right">{formatearPesos(p.monto)}</dd></div>
           ))}
@@ -44,8 +47,8 @@ export function VentaCobrada({ venta, negocio, onFacturada, siguiente, onSiguien
         )}
       </div>
       <PanelFactura negocio={negocio} ventaId={venta.id} facturaInicial={venta.factura} onFacturada={onFacturada} />
-      <button type="button" onClick={onSiguiente} aria-keyshortcuts="F2" className="mt-auto flex h-12 items-center justify-center gap-3 rounded-panel border border-borde-control bg-superficie font-semibold hover:border-acento">
-        {siguiente} <kbd className="font-mono text-sm font-normal text-texto-2">F2</kbd>
+      <button type="button" onClick={onSiguiente} aria-keyshortcuts="F2" className="boton-secundario mt-auto flex h-12 items-center justify-center gap-3 rounded-panel font-semibold">
+        {siguiente} <kbd className="tecla">F2</kbd>
       </button>
     </>
   )

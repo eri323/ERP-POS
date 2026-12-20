@@ -11,21 +11,21 @@ const MODULOS = [
 
 export default function Modulos() {
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 md:py-12">
-      <h1 className="text-2xl font-semibold">Lo que se le puede agregar</h1>
+    <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 md:py-12">
+      <h1 className="text-3xl font-semibold">Lo que se le puede agregar</h1>
       <p className="mt-2 max-w-[60ch] text-lg text-texto-2">
         La caja, el inventario y la factura electrónica ya están. Esto se suma cuando el negocio lo necesita.
       </p>
-      <ul className="mt-8 grid border-t border-borde sm:grid-cols-2 sm:gap-x-10">
+      <ul className="mt-8 grid gap-4 sm:grid-cols-2">
         {MODULOS.map(m => {
           const Icono = m.icono
           return (
-            <li key={m.nombre} className="flex gap-4 border-b border-borde py-5">
-              <span className="grid size-10 shrink-0 place-items-center rounded-control bg-acento-suave text-acento"><Icono aria-hidden className="size-5" /></span>
+            <li key={m.nombre} className="tarjeta entrar flex gap-4 p-5">
+              <span className="grid size-11 shrink-0 place-items-center rounded-control bg-acento-suave text-acento ring-1 ring-acento/10"><Icono aria-hidden className="size-5" /></span>
               <div>
                 <h2 className="font-semibold">{m.nombre}</h2>
                 <p className="mt-1 text-texto-2">{m.frase}</p>
-                <p className="mt-2 flex items-center gap-1.5 text-sm text-texto-2"><Lock aria-hidden className="size-3.5" />Disponible bajo pedido</p>
+                <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-panel px-2.5 py-0.5 text-xs font-medium text-texto-2"><Lock aria-hidden className="size-3.5" />Disponible bajo pedido</p>
               </div>
             </li>
           )

@@ -32,8 +32,8 @@ export function BarraSuperior({ negocio }: { negocio: Negocio }) {
   }
 
   return (
-    <header className="sticky top-0 z-20 border-b border-borde bg-panel">
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-2 px-4 sm:gap-x-4 md:h-14 md:flex-nowrap">
+    <header className="sticky top-0 z-20 border-b border-borde bg-superficie/85 backdrop-blur-xl backdrop-saturate-150">
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-2 px-4 sm:gap-x-4 sm:px-6 md:h-16 md:flex-nowrap">
         <div ref={cambio.raiz} className="relative py-2 md:py-0">
           <button
             ref={cambio.boton}
@@ -42,14 +42,18 @@ export function BarraSuperior({ negocio }: { negocio: Negocio }) {
             aria-expanded={cambio.abierto}
             aria-label={`Cambiar de negocio (ahora: ${info.nombre})`}
             onClick={() => cambio.setAbierto(!cambio.abierto)}
-            className="flex h-10 items-center gap-2 rounded-control px-2 font-semibold hover:bg-borde/50"
+            className="-ml-1.5 flex h-11 items-center gap-2.5 rounded-control px-1.5 pr-2.5 font-semibold transition-colors hover:bg-panel"
           >
-            <span className="grid size-7 place-items-center rounded-control bg-acento text-sobre-acento"><Icono aria-hidden className="size-4" /></span>
-            <span className="hidden sm:inline">{info.nombre}</span>
+            <span className="grid size-8 place-items-center rounded-[9px] bg-acento text-sobre-acento shadow-[inset_0_1px_0_oklch(1_0_0/0.2),0_2px_6px_-2px_var(--acento)]"><Icono aria-hidden className="size-4" strokeWidth={2} /></span>
+            <span className="hidden text-left leading-tight sm:block">
+              <span className="block text-[15px]">{info.nombre}</span>
+              <span className="block text-xs font-normal text-texto-2">Tienda de ejemplo</span>
+            </span>
             <ChevronDown aria-hidden className="size-4 text-texto-2" />
           </button>
           {cambio.abierto && (
-            <div role="menu" className="absolute left-0 top-12 w-64 rounded-panel border border-borde bg-superficie p-1 shadow-lg">
+            <div role="menu" className="flotante menu-abrir absolute left-0 top-[3.25rem] w-72 p-1.5">
+              <p className="px-3 pb-1 pt-2 text-xs font-medium text-texto-2">Cambiar de negocio</p>
               {INFO_NEGOCIOS.map(n => {
                 const I = n.icono
                 return (
@@ -59,21 +63,22 @@ export function BarraSuperior({ negocio }: { negocio: Negocio }) {
                     href={`/${n.id}/vender`}
                     onClick={() => cambio.setAbierto(false)}
                     data-negocio={n.id}
-                    className="flex h-11 items-center gap-3 rounded-control px-3 hover:bg-acento-suave focus-visible:bg-acento-suave"
+                    className="flex h-11 items-center gap-3 rounded-control px-2 font-medium transition-colors hover:bg-acento-suave focus-visible:bg-acento-suave"
                   >
-                    <I aria-hidden className="size-4 text-acento" />
+                    <span className="grid size-7 place-items-center rounded-lg bg-acento-suave text-acento"><I aria-hidden className="size-4" /></span>
                     <span className="flex-1">{n.nombre}</span>
-                    {n.id === negocio && <Check aria-label="actual" className="size-4 text-texto-2" />}
+                    {n.id === negocio && <Check aria-label="actual" className="size-4 text-acento" />}
                   </Link>
                 )
               })}
-              <div className="my-1 border-t border-borde" />
-              <Link role="menuitem" href="/" onClick={() => cambio.setAbierto(false)} className="flex h-11 items-center rounded-control px-3 text-texto-2 hover:bg-panel">Ver todos los negocios</Link>
+              <div className="my-1.5 border-t border-borde" />
+              <Link role="menuitem" href="/" onClick={() => cambio.setAbierto(false)} className="flex h-10 items-center rounded-control px-3 text-sm text-texto-2 transition-colors hover:bg-panel hover:text-texto">Ver todos los negocios</Link>
             </div>
           )}
         </div>
 
-        <nav aria-label="Secciones" className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
+        <nav aria-label="Secciones" className="flex min-w-0 flex-1 items-center md:justify-center">
+          <div className="flex max-w-full items-center gap-0.5 overflow-x-auto rounded-[12px] bg-panel p-1">
           {SECCIONES.map(s => {
             const href = `/${negocio}/${s.ruta}`
             const actual = ruta === href
@@ -82,7 +87,7 @@ export function BarraSuperior({ negocio }: { negocio: Negocio }) {
                 key={s.ruta}
                 href={href}
                 aria-current={actual ? 'page' : undefined}
-                className={`flex h-10 shrink-0 items-center rounded-control px-3 text-sm font-medium ${actual ? 'bg-superficie text-texto shadow-[inset_0_-2px_0_var(--acento)]' : 'text-texto-2 hover:bg-borde/50 hover:text-texto'}`}
+                className={`flex h-9 shrink-0 items-center rounded-[9px] px-3.5 text-sm font-medium transition-[color,background-color,box-shadow] duration-200 ease-out-quart ${actual ? 'bg-superficie text-texto shadow-[var(--sombra-1)]' : 'text-texto-2 hover:text-texto'}`}
               >
                 {s.corto
                   ? <><span className="sm:hidden">{s.corto}</span><span className="hidden sm:inline">{s.nombre}</span></>
@@ -90,6 +95,7 @@ export function BarraSuperior({ negocio }: { negocio: Negocio }) {
               </Link>
             )
           })}
+          </div>
         </nav>
 
 
@@ -101,17 +107,17 @@ export function BarraSuperior({ negocio }: { negocio: Negocio }) {
             aria-expanded={mas.abierto}
             aria-label="Más opciones"
             onClick={() => mas.setAbierto(!mas.abierto)}
-            className="grid size-10 place-items-center rounded-control text-texto-2 hover:bg-borde/50 hover:text-texto"
+            className="grid size-10 place-items-center rounded-control text-texto-2 transition-colors hover:bg-panel hover:text-texto"
           >
             <Ellipsis aria-hidden className="size-5" />
           </button>
           {mas.abierto && (
-            <div role="menu" className="absolute right-0 top-12 w-56 rounded-panel border border-borde bg-superficie p-1 shadow-lg">
+            <div role="menu" className="flotante menu-abrir absolute right-0 top-12 w-56 p-1.5">
               <button
                 type="button"
                 role="menuitem"
                 onClick={() => { mas.setAbierto(false); setConfirmando(true) }}
-                className="flex h-11 w-full items-center gap-3 rounded-control px-3 text-left hover:bg-panel focus-visible:bg-panel"
+                className="flex h-10 w-full items-center gap-3 rounded-control px-3 text-left text-sm font-medium transition-colors hover:bg-panel focus-visible:bg-panel"
               >
                 <RotateCcw aria-hidden className="size-4 text-texto-2" /> Reiniciar demo
               </button>
@@ -119,8 +125,8 @@ export function BarraSuperior({ negocio }: { negocio: Negocio }) {
           )}
         </div>
 
-        <p className="order-last -mx-4 w-[calc(100%+2rem)] border-t border-aviso/30 bg-aviso-suave px-4 py-1 text-center text-xs font-medium text-aviso md:order-none md:mx-0 md:w-auto md:shrink-0 md:rounded-control md:border md:border-aviso/40 md:px-2.5">
-          Demo — datos de ejemplo
+        <p className="order-last -mx-4 flex w-[calc(100%+2rem)] items-center justify-center gap-2 border-t border-aviso/30 bg-aviso-suave px-4 py-1 text-xs font-medium text-aviso sm:-mx-6 sm:w-[calc(100%+3rem)] md:order-none md:mx-0 md:h-8 md:w-auto md:shrink-0 md:rounded-full md:border md:border-aviso/30 md:px-3">
+          <span aria-hidden className="size-1.5 rounded-full bg-aviso" />Demo — datos de ejemplo
         </p>
       </div>
 

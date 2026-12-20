@@ -57,18 +57,18 @@ export function PanelCobro({ negocio, total, enviando, error, onVolver, onConfir
       onKeyDown={ev => { if (ev.key === 'Escape') onVolver() }}
     >
       <div className="flex items-baseline justify-between">
-        <button type="button" onClick={onVolver} className="-ml-2 flex h-9 items-center gap-1 rounded-control px-2 text-sm text-texto-2 hover:bg-borde/50 hover:text-texto">
-          <ArrowLeft aria-hidden className="size-4" /> Volver al carrito <kbd className="ml-1 font-mono text-xs">Esc</kbd>
+        <button type="button" onClick={onVolver} className="-ml-2 flex h-9 items-center gap-1.5 rounded-control px-2 text-sm font-medium text-texto-2 transition-colors hover:bg-panel hover:text-texto">
+          <ArrowLeft aria-hidden className="size-4" /> Volver al carrito <kbd className="tecla ml-1">Esc</kbd>
         </button>
-        <p className="text-sm text-texto-2">Total</p>
+        <p className="text-sm font-medium text-texto-2">Total</p>
       </div>
-      <p className="cifra -mt-4 text-right text-3xl font-bold">{formatearPesos(total)}</p>
+      <p className="cifra -mt-4 text-right text-3xl font-bold tracking-tight whitespace-nowrap">{formatearPesos(total)}</p>
 
       <div className="flex flex-col gap-4">
         {filas.map((f, i) => (
-          <fieldset key={i} className="rounded-panel border border-borde bg-superficie p-3">
+          <fieldset key={i} className="entrar rounded-panel bg-panel p-3">
             <legend className="sr-only">Pago {i + 1}</legend>
-            <div role="radiogroup" aria-label={`Medio del pago ${i + 1}`} className="flex flex-wrap gap-1.5">
+            <div role="radiogroup" aria-label={`Medio del pago ${i + 1}`} className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-2">
               {medios.map(m => (
                 <button
                   key={m.id}
@@ -76,7 +76,7 @@ export function PanelCobro({ negocio, total, enviando, error, onVolver, onConfir
                   role="radio"
                   aria-checked={f.medio === m.id}
                   onClick={() => cambiar(i, { medio: m.id })}
-                  className={`h-10 flex-1 rounded-control border px-3 text-sm font-medium whitespace-nowrap ${f.medio === m.id ? 'border-acento bg-acento text-sobre-acento' : 'border-borde-control hover:border-acento'}`}
+                  className={`h-10 min-w-0 truncate rounded-control px-2 text-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-150 ease-out-quart ${f.medio === m.id ? 'boton-primario' : 'text-texto-2 hover:bg-superficie hover:text-texto'}`}
                 >
                   {m.nombre}
                 </button>
@@ -94,10 +94,10 @@ export function PanelCobro({ negocio, total, enviando, error, onVolver, onConfir
                 value={f.texto}
                 onChange={ev => cambiar(i, { texto: conPuntos(parsearPesos(ev.target.value)) })}
                 placeholder="0"
-                className="cifra h-12 min-w-0 flex-1 rounded-control border border-borde-control bg-fondo px-3 text-right text-xl"
+                className="campo cifra h-12 min-w-0 flex-1 rounded-control px-3 text-right text-xl font-semibold"
               />
               {filas.length > 1 && (
-                <button type="button" aria-label={`Quitar pago ${i + 1}`} onClick={() => setFilas(fs => fs.filter((_, j) => j !== i))} className="grid size-10 place-items-center rounded-control text-texto-2 hover:bg-panel"><X aria-hidden className="size-4" /></button>
+                <button type="button" aria-label={`Quitar pago ${i + 1}`} onClick={() => setFilas(fs => fs.filter((_, j) => j !== i))} className="grid size-10 place-items-center rounded-control text-texto-2 transition-colors hover:bg-peligro-suave hover:text-peligro"><X aria-hidden className="size-4" /></button>
               )}
             </div>
           </fieldset>
@@ -105,12 +105,12 @@ export function PanelCobro({ negocio, total, enviando, error, onVolver, onConfir
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={exacto} className="h-10 rounded-control border border-borde-control px-3 text-sm font-medium hover:border-acento">Valor exacto</button>
+        <button type="button" onClick={exacto} className="boton-secundario h-10 rounded-full px-4 text-sm font-medium">Valor exacto</button>
         {sugeridos.map(b => (
-          <button key={b} type="button" onClick={() => fijarUltimo(b)} className="cifra h-10 rounded-control border border-borde-control px-3 text-sm font-medium hover:border-acento">{formatearPesos(b)}</button>
+          <button key={b} type="button" onClick={() => fijarUltimo(b)} className="boton-secundario cifra h-10 rounded-full px-4 text-sm font-medium">{formatearPesos(b)}</button>
         ))}
         {filas.length < 3 && (
-          <button type="button" onClick={() => setFilas(fs => [...fs, { medio: 'tarjeta', texto: faltan ? conPuntos(faltan) : '' }])} className="flex h-10 items-center gap-1 rounded-control px-3 text-sm font-medium text-texto-2 hover:bg-borde/50 hover:text-texto">
+          <button type="button" onClick={() => setFilas(fs => [...fs, { medio: 'tarjeta', texto: faltan ? conPuntos(faltan) : '' }])} className="flex h-10 items-center gap-1 rounded-full px-3 text-sm font-medium text-texto-2 transition-colors hover:bg-panel hover:text-texto">
             <Plus aria-hidden className="size-4" /> Dividir pago
           </button>
         )}
@@ -122,12 +122,12 @@ export function PanelCobro({ negocio, total, enviando, error, onVolver, onConfir
             {faltan > 0 ? 'Faltan' : vueltas > 0 ? 'Vueltas' : 'Sin vueltas'}
           </span>{' '}
           {(faltan > 0 || vueltas > 0) && (
-            <span className={`font-bold leading-none ${faltan > 0 ? 'text-2xl text-peligro' : 'text-4xl text-exito'}`}>{formatearPesos(faltan || vueltas)}</span>
+            <span className={`font-bold leading-none ${faltan > 0 ? 'text-2xl text-peligro' : 'text-3xl text-exito whitespace-nowrap'}`}>{formatearPesos(faltan || vueltas)}</span>
           )}
         </p>
         {vueltasSinEfectivo && <p className="text-right text-sm text-peligro">Las vueltas solo pueden salir del efectivo.</p>}
         {error && <p role="alert" className="rounded-control bg-peligro-suave px-3 py-2 font-medium text-peligro">{error}</p>}
-        <button type="submit" disabled={!puedeConfirmar} className="h-14 rounded-panel bg-acento text-lg font-semibold text-sobre-acento transition-[filter] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40">
+        <button type="submit" disabled={!puedeConfirmar} className="boton-primario h-14 rounded-panel text-lg font-semibold">
           {enviando ? 'Registrando…' : 'Confirmar venta'}
         </button>
       </div>

@@ -29,7 +29,7 @@ export function Carrito({ filas, estado, recienAgregada, soloLectura, onCantidad
         return (
           <li
             key={linea.clave}
-            className={`grid grid-cols-[minmax(0,1fr)_auto_7.5rem_2.5rem] items-center gap-x-4 gap-y-1 py-3 pl-3 pr-1 ${error ? 'bg-peligro-suave' : ''} ${linea.clave === recienAgregada ? 'linea-nueva' : ''}`}
+            className={`grid grid-cols-[minmax(0,1fr)_auto_7.5rem_2.5rem] items-center gap-x-4 gap-y-1 py-3.5 pl-4 pr-2 transition-[background-color] sm:pl-5 ${error ? 'bg-peligro-suave shadow-[inset_3px_0_0_var(--color-peligro)]' : 'hover:bg-fondo'} ${linea.clave === recienAgregada ? 'linea-nueva' : ''}`}
           >
             <div className="min-w-0">
               <p className="truncate font-medium">{p.nombre}</p>
@@ -41,7 +41,7 @@ export function Carrito({ filas, estado, recienAgregada, soloLectura, onCantidad
                       aria-label={`Presentación de ${p.nombre}`}
                       value={linea.presentacionId}
                       onChange={ev => onPresentacion?.(linea.clave, ev.target.value)}
-                      className="h-8 rounded-control border border-borde-control bg-superficie px-2 text-sm text-texto"
+                      className="campo h-8 rounded-lg px-2 text-sm text-texto"
                     >
                       {p.presentaciones.map(x => <option key={x.id} value={x.id}>{x.nombre}</option>)}
                     </select>
@@ -66,10 +66,10 @@ export function Carrito({ filas, estado, recienAgregada, soloLectura, onCantidad
               {(p.control === 'cantidad' || p.control === 'sin_inventario') && (soloLectura || !onCantidad
                 ? <span className="cifra">{linea.cantidad}</span>
                 : (
-                  <div className="flex items-center rounded-control border border-borde-control">
-                    <button type="button" aria-label={`Una menos de ${p.nombre}`} disabled={linea.cantidad <= 1} onClick={() => onCantidad?.(linea.clave, linea.cantidad - 1)} className="grid size-9 place-items-center text-texto-2 hover:text-texto disabled:opacity-40"><Minus aria-hidden className="size-4" /></button>
-                    <span className="cifra w-8 text-center" aria-label={`Cantidad: ${linea.cantidad}`}>{linea.cantidad}</span>
-                    <button type="button" aria-label={`Una más de ${p.nombre}`} onClick={() => onCantidad?.(linea.clave, linea.cantidad + 1)} className="grid size-9 place-items-center text-texto-2 hover:text-texto"><Plus aria-hidden className="size-4" /></button>
+                  <div className="flex items-center rounded-control border border-borde bg-superficie shadow-[var(--sombra-1)]">
+                    <button type="button" aria-label={`Una menos de ${p.nombre}`} disabled={linea.cantidad <= 1} onClick={() => onCantidad?.(linea.clave, linea.cantidad - 1)} className="grid size-9 place-items-center rounded-l-control text-texto-2 transition-colors hover:bg-panel hover:text-texto disabled:opacity-40 disabled:hover:bg-transparent"><Minus aria-hidden className="size-4" /></button>
+                    <span className="cifra w-8 text-center font-medium" aria-label={`Cantidad: ${linea.cantidad}`}>{linea.cantidad}</span>
+                    <button type="button" aria-label={`Una más de ${p.nombre}`} onClick={() => onCantidad?.(linea.clave, linea.cantidad + 1)} className="grid size-9 place-items-center rounded-r-control text-texto-2 transition-colors hover:bg-panel hover:text-texto"><Plus aria-hidden className="size-4" /></button>
                   </div>
                 ))}
             </div>
@@ -77,7 +77,7 @@ export function Carrito({ filas, estado, recienAgregada, soloLectura, onCantidad
             <p className="cifra text-right text-lg font-semibold">{venta ? formatearPesos(venta.total) : ''}</p>
 
             {!soloLectura
-              ? <button type="button" aria-label={`Quitar ${p.nombre}`} onClick={() => onQuitar?.(linea.clave)} className="grid size-9 place-items-center rounded-control text-texto-2 hover:bg-panel hover:text-peligro"><X aria-hidden className="size-4" /></button>
+              ? <button type="button" aria-label={`Quitar ${p.nombre}`} onClick={() => onQuitar?.(linea.clave)} className="grid size-9 place-items-center rounded-control text-texto-2 transition-colors hover:bg-peligro-suave hover:text-peligro"><X aria-hidden className="size-4" /></button>
               : <span />}
           </li>
         )
