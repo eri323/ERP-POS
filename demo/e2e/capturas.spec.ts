@@ -26,3 +26,18 @@ test('capturas', async ({ page, request }) => {
   await page.getByText('Aceptada').waitFor({ timeout: 10000 })
   await page.screenshot({ path: 'e2e/_capturas/factura.png' })
 })
+
+test('capturas celular', async ({ browser, request }) => {
+  await request.post('/api/reiniciar')
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 2 })
+  const p = await ctx.newPage()
+  await p.goto('/licoreria/inventario')
+  await p.getByTestId('vendido-hoy').waitFor()
+  await p.screenshot({ path: 'e2e/_capturas/movil.png', fullPage: true })
+  await ctx.close()
+})
+
+test('capturas modulos', async ({ page }) => {
+  await page.goto('/discoteca/modulos')
+  await page.screenshot({ path: 'e2e/_capturas/modulos.png' })
+})

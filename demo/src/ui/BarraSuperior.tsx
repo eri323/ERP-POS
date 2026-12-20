@@ -9,10 +9,10 @@ import { Confirmar } from './Confirmar'
 import { INFO_NEGOCIOS, infoNegocio } from './negocios'
 import { useMenu } from './useMenu'
 
-const SECCIONES = [
+const SECCIONES: { ruta: string; nombre: string; corto?: string }[] = [
   { ruta: 'vender', nombre: 'Vender' },
   { ruta: 'inventario', nombre: 'Inventario' },
-  { ruta: 'modulos', nombre: 'Lo que se le puede agregar' },
+  { ruta: 'modulos', nombre: 'Lo que se le puede agregar', corto: 'Agregar' },
 ]
 
 export function BarraSuperior({ negocio }: { negocio: Negocio }) {
@@ -84,7 +84,9 @@ export function BarraSuperior({ negocio }: { negocio: Negocio }) {
                 aria-current={actual ? 'page' : undefined}
                 className={`flex h-10 shrink-0 items-center rounded-control px-3 text-sm font-medium ${actual ? 'bg-superficie text-texto shadow-[inset_0_-2px_0_var(--acento)]' : 'text-texto-2 hover:bg-borde/50 hover:text-texto'}`}
               >
-                {s.nombre}
+                {s.corto
+                  ? <><span className="sm:hidden">{s.corto}</span><span className="hidden sm:inline">{s.nombre}</span></>
+                  : s.nombre}
               </Link>
             )
           })}
