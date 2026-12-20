@@ -89,7 +89,7 @@ export const Buscador = forwardRef<HTMLInputElement, Props>(function Buscador({ 
           value={texto}
           onChange={ev => { setTexto(ev.target.value); setActivo(0); setAviso('') }}
           onKeyDown={alTeclear}
-          placeholder="Código de barras, IMEI o nombre"
+          placeholder={estado.seriales.length ? 'Código de barras, IMEI o nombre' : 'Código de barras o nombre'}
           className="h-14 w-full rounded-panel border border-borde-control bg-superficie pl-12 pr-4 text-lg placeholder:text-texto-2/70"
         />
       </div>

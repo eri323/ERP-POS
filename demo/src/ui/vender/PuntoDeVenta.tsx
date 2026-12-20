@@ -1,16 +1,16 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { CheckCircle2, ScanLine } from 'lucide-react'
+import { ScanLine } from 'lucide-react'
 import type { Control, EstadoNegocio, LineaCarrito, Negocio, Pago, Venta } from '@/dominio/tipos'
 import { formatearPesos } from '@/dominio/plata'
-import { cotizar, formatearFecha } from '@/dominio/vender'
+import { cotizar } from '@/dominio/vender'
 import { useEstadoDemo } from '../useEstadoDemo'
 import { Buscador } from './Buscador'
 import { Carrito } from './Carrito'
 import { PanelCobro } from './PanelCobro'
-import { PanelFactura } from './PanelFactura'
-import { agregarLinea, alinearCotizacion, agruparImei, type LineaUI } from './lineas'
+import { VentaCobrada } from './VentaCobrada'
+import { agregarLinea, alinearCotizacion, enviarVenta, type LineaUI } from './lineas'
 
 type Paso = 'carrito' | 'cobro' | 'cobrada'
 
@@ -79,19 +79,13 @@ function Caja({ negocio, estado, recargar }: { negocio: Negocio; estado: EstadoN
     setEnviando(true)
     setError('')
     try {
-      const r = await fetch('/api/ventas', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ negocio, id: idVenta.current, lineas: lineas.map(({ clave: _clave, ...l }) => l), pagos }),
-      })
-      const b = await r.json()
-      if (!r.ok) return setError(b.error ?? 'No se pudo registrar la venta')
+      const r = await enviarVenta({ negocio, id: idVenta.current, lineas: lineas.map(({ clave: _clave, ...l }) => l), pagos })
+      if ('error' in r) return setError(r.error)
+      const b = r.venta
       setVenta(b)
       setPaso('cobrada')
       setAnuncio(`Venta ${b.numero} cobrada`)
       recargar()
-    } catch {
-      setError('Sin conexión con el servidor de la demo. Intenta de nuevo: la venta no se duplica.')
     } finally {
       setEnviando(false)
     }
@@ -149,34 +143,7 @@ function Caja({ negocio, estado, recargar }: { negocio: Negocio; estado: EstadoN
         )}
 
         {paso === 'cobrada' && venta && (
-          <>
-            <div>
-              <h2 className="flex items-center gap-2 text-xl font-semibold text-exito"><CheckCircle2 aria-hidden className="size-6" />Venta {venta.numero} cobrada</h2>
-              <dl className="cifra mt-4 grid grid-cols-[1fr_auto] gap-y-1">
-                <dt className="text-texto-2">Total</dt><dd className="text-right font-semibold">{formatearPesos(venta.total)}</dd>
-                {venta.pagos.map((p, i) => (
-                  <div key={i} className="contents"><dt className="capitalize text-texto-2">{p.medio}</dt><dd className="text-right">{formatearPesos(p.monto)}</dd></div>
-                ))}
-              </dl>
-              {venta.vueltas > 0 && (
-                <p className="cifra mt-4 flex flex-col items-end text-exito">
-                  <span className="text-sm font-medium">Vueltas</span>{' '}
-                  <span className="text-4xl font-bold leading-none">{formatearPesos(venta.vueltas)}</span>
-                </p>
-              )}
-              {venta.lineas.some(l => l.garantiaHasta) && (
-                <ul className="mt-4 space-y-1 text-sm text-texto-2">
-                  {venta.lineas.filter(l => l.garantiaHasta).map(l => (
-                    <li key={l.imei}>Garantía de {agruparImei(l.imei!)} hasta {formatearFecha(l.garantiaHasta!)}</li>
-                  ))}
-                </ul>
-              )}
-            </div>
-            <PanelFactura negocio={negocio} ventaId={venta.id} facturaInicial={venta.factura} onFacturada={recargar} />
-            <button type="button" onClick={nuevaVenta} aria-keyshortcuts="F2" className="mt-auto flex h-12 items-center justify-center gap-3 rounded-panel border border-borde-control bg-superficie font-semibold hover:border-acento">
-              Nueva venta <kbd className="font-mono text-sm font-normal text-texto-2">F2</kbd>
-            </button>
-          </>
+          <VentaCobrada venta={venta} negocio={negocio} onFacturada={recargar} siguiente="Nueva venta" onSiguiente={nuevaVenta} />
         )}
       </aside>
     </main>

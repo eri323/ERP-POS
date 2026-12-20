@@ -1,5 +1,5 @@
 import type { Cotizacion } from '@/dominio/vender'
-import type { Control, LineaCarrito, LineaVenta } from '@/dominio/tipos'
+import type { Control, LineaCarrito, LineaVenta, Negocio, Pago, Venta } from '@/dominio/tipos'
 
 /** Línea del carrito con una clave estable para React y para resaltar la recién agregada. */
 export interface LineaUI extends LineaCarrito {
@@ -41,4 +41,17 @@ export function agruparImei(imei: string): string {
 export function parsearPesos(texto: string): number {
   const n = Number(texto.replace(/[^\d]/g, ''))
   return Number.isFinite(n) ? n : 0
+}
+
+export interface PedidoVenta { negocio: Negocio; id: string; lineas: LineaCarrito[]; pagos: Pago[]; mesaId?: string }
+
+/** Registra la venta en el servidor. El id lo genera quien abre el cobro: reintentar no la duplica. */
+export async function enviarVenta(pedido: PedidoVenta): Promise<{ venta: Venta } | { error: string }> {
+  try {
+    const r = await fetch('/api/ventas', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(pedido) })
+    const b = await r.json()
+    return r.ok ? { venta: b } : { error: b.error ?? 'No se pudo registrar la venta' }
+  } catch {
+    return { error: 'Sin conexión con el servidor de la demo. Intenta de nuevo: la venta no se duplica.' }
+  }
 }

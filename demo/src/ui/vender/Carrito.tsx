@@ -35,7 +35,7 @@ export function Carrito({ filas, estado, recienAgregada, soloLectura, onCantidad
               <p className="truncate font-medium">{p.nombre}</p>
               <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-texto-2">
                 {linea.imei && <span className="font-mono">IMEI {agruparImei(linea.imei)}</span>}
-                {p.presentaciones.length > 1 && !soloLectura
+                {p.presentaciones.length > 1 && !soloLectura && onPresentacion
                   ? (
                     <select
                       aria-label={`Presentación de ${p.nombre}`}
@@ -63,7 +63,7 @@ export function Carrito({ filas, estado, recienAgregada, soloLectura, onCantidad
             <div className="justify-self-end">
               {p.control === 'peso' && <span className="cifra">{kg.format(linea.cantidad)} kg</span>}
               {p.control === 'serial' && <span className="cifra text-texto-2">1</span>}
-              {(p.control === 'cantidad' || p.control === 'sin_inventario') && (soloLectura
+              {(p.control === 'cantidad' || p.control === 'sin_inventario') && (soloLectura || !onCantidad
                 ? <span className="cifra">{linea.cantidad}</span>
                 : (
                   <div className="flex items-center rounded-control border border-borde-control">

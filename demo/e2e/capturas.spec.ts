@@ -41,3 +41,15 @@ test('capturas modulos', async ({ page }) => {
   await page.goto('/discoteca/modulos')
   await page.screenshot({ path: 'e2e/_capturas/modulos.png' })
 })
+
+test('capturas discoteca', async ({ page, request }) => {
+  await request.post('/api/reiniciar')
+  for (const [mesa, codigo] of [['mesa-2', 'dis-mojito'], ['mesa-2', 'dis-cover'], ['mesa-5', 'dis-whisky']]) {
+    await request.post(`/api/mesas/${mesa}`, { data: { accion: 'agregar', linea: { productoId: codigo, presentacionId: `${codigo}-u`, cantidad: 2 } } })
+  }
+  await page.goto('/discoteca/vender')
+  await page.getByRole('button', { name: /^Mesa 2/ }).waitFor()
+  await page.screenshot({ path: 'e2e/_capturas/mesas.png' })
+  await page.getByRole('button', { name: /^Mesa 2/ }).click()
+  await page.screenshot({ path: 'e2e/_capturas/mesa2.png' })
+})
