@@ -1,5 +1,6 @@
-import { desglosarIva, totalLinea } from './plata'
-import type { EstadoNegocio, LineaCarrito, LineaVenta } from './tipos'
+import { calcularCambio, desglosarIva, formatearPesos, totalLinea } from './plata'
+import { ErrorDemo } from './tipos'
+import type { EstadoDemo, EstadoNegocio, FacturaEmitida, LineaCarrito, LineaVenta, Negocio, Pago, Venta } from './tipos'
 
 export interface ResultadoBusqueda {
   productoId: string
@@ -108,4 +109,72 @@ export function cotizar(n: EstadoNegocio, lineas: LineaCarrito[], hoy: Date): Co
   })
 
   return { lineas: resultado, total: resultado.reduce((s, l) => s + l.total, 0), errores }
+}
+
+export interface EntradaVenta {
+  id: string
+  lineas: LineaCarrito[]
+  pagos: Pago[]
+  mesaId?: string
+}
+
+/**
+ * Registra la venta modificando `e` en el lugar. Quien la llama le pasa un clon
+ * (ver `mutar` en el servidor) para que un error no deje el estado a medias.
+ * Si ya existe una venta con ese id, la devuelve sin hacer nada más.
+ */
+export function registrarVenta(e: EstadoDemo, negocio: Negocio, entrada: EntradaVenta, ahora: Date): Venta {
+  const n = e.negocios[negocio]
+  const existente = n.ventas.find(v => v.id === entrada.id)
+  if (existente) return existente
+
+  if (entrada.lineas.length === 0) throw new ErrorDemo('El carrito está vacío')
+  const c = cotizar(n, entrada.lineas, ahora)
+  if (c.errores.length) throw new ErrorDemo(c.errores[0].mensaje)
+
+  const pagos = entrada.pagos.filter(p => p.monto > 0)
+  if (negocio !== 'celulares' && pagos.some(p => p.medio === 'retoma')) throw new ErrorDemo('La retoma solo aplica en celulares')
+  const { faltan, vueltas } = calcularCambio(c.total, pagos)
+  if (faltan > 0) throw new ErrorDemo(`Faltan ${formatearPesos(faltan)}`)
+  const efectivo = pagos.filter(p => p.medio === 'efectivo').reduce((s, p) => s + p.monto, 0)
+  if (vueltas > efectivo) throw new ErrorDemo('Las vueltas solo pueden salir del efectivo')
+
+  for (const l of c.lineas) {
+    const p = n.productos.find(x => x.id === l.productoId)!
+    const pr = p.presentaciones.find(x => x.id === l.presentacionId)!
+    if (p.control === 'cantidad' || p.control === 'peso') {
+      n.stock[p.id] = Math.round(((n.stock[p.id] ?? 0) - l.cantidad * pr.factor) * 1000) / 1000
+    }
+    if (l.imei) {
+      const u = n.seriales.find(s => s.imei === l.imei)!
+      u.estado = 'vendido'
+      u.vendidaEn = ahora.toISOString()
+    }
+  }
+
+  if (entrada.mesaId) {
+    const mesa = n.mesas.find(m => m.id === entrada.mesaId)
+    if (mesa) { mesa.cuenta = []; delete mesa.abiertaEn }
+  }
+
+  const venta: Venta = {
+    id: entrada.id,
+    negocio,
+    numero: n.ventas.reduce((max, v) => Math.max(max, v.numero), 0) + 1,
+    fecha: ahora.toISOString(),
+    lineas: c.lineas,
+    pagos,
+    total: c.total,
+    vueltas,
+    ...(entrada.mesaId ? { mesaId: entrada.mesaId } : {}),
+  }
+  n.ventas.push(venta)
+  return venta
+}
+
+export function marcarFacturada(e: EstadoDemo, negocio: Negocio, ventaId: string, f: FacturaEmitida): void {
+  const venta = e.negocios[negocio].ventas.find(v => v.id === ventaId)
+  if (!venta) throw new ErrorDemo('Venta no encontrada')
+  venta.factura = f
+  e.ultimaFactura = f
 }
