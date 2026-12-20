@@ -10,8 +10,6 @@
   --color-texto: oklch(0.23 0.012 285);
   --color-texto-2: oklch(0.47 0.012 285);
   --color-sobre-acento: oklch(0.99 0.003 285);
-  --color-acento: var(--acento);
-  --color-acento-suave: var(--acento-suave);
   --color-exito: oklch(0.5 0.11 152);
   --color-exito-suave: oklch(0.95 0.03 152);
   --color-peligro: oklch(0.52 0.18 27);
@@ -36,6 +34,12 @@
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 }
 
+/* inline: la utilidad usa var(--acento) donde se pinta, así cada [data-negocio] lo cambia. */
+@theme inline {
+  --color-acento: var(--acento);
+  --color-acento-suave: var(--acento-suave);
+}
+
 /* Acento por negocio: un solo token que cambia. Todos con contraste ≥ 6:1 contra texto claro. */
 :root, [data-negocio="celulares"] { --acento: oklch(0.46 0.16 292); --acento-suave: oklch(0.95 0.025 292); }
 [data-negocio="licoreria"] { --acento: oklch(0.42 0.12 350); --acento-suave: oklch(0.95 0.025 350); }
@@ -48,18 +52,18 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 .cifra { font-variant-numeric: tabular-nums; }
 
 :focus-visible {
-  outline: 2px solid var(--color-acento);
+  outline: 2px solid var(--acento);
   outline-offset: 2px;
   border-radius: var(--radius-control);
 }
 
 @keyframes linea-nueva {
-  from { background-color: var(--color-acento-suave); }
+  from { background-color: var(--acento-suave); }
   to { background-color: transparent; }
 }
 .linea-nueva { animation: linea-nueva 600ms var(--ease-out-quart); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .linea-nueva { background-color: var(--color-acento-suave); }
+  .linea-nueva { background-color: var(--acento-suave); }
 }
