@@ -19,20 +19,16 @@ const ESPERA_MAX_MS = 15_000
 export function crearProveedorReal(config: ConfigFactus, f: Fetch = fetch, reloj: () => number = Date.now): ProveedorFactura {
   let token: { valor: string; venceEn: number } | null = null
 
-  async function llamar(url: string, init: RequestInit): Promise<Response> {
-    const control = new AbortController()
-    const temporizador = setTimeout(() => control.abort(), ESPERA_MAX_MS)
+  async function llamar(url: string, init: RequestInit, signal: AbortSignal): Promise<Response> {
     try {
-      return await f(url, { ...init, signal: control.signal })
+      return await f(url, { ...init, signal })
     } catch (err) {
-      if (control.signal.aborted) throw new ErrorFactura('Factus no respondió a tiempo')
+      if (signal.aborted) throw new ErrorFactura('Factus no respondió a tiempo')
       throw err
-    } finally {
-      clearTimeout(temporizador)
     }
   }
 
-  async function obtenerToken(): Promise<string> {
+  async function obtenerToken(signal: AbortSignal): Promise<string> {
     if (token && reloj() < token.venceEn) return token.valor
     const form = new FormData()
     form.set('grant_type', 'password')
@@ -40,7 +36,7 @@ export function crearProveedorReal(config: ConfigFactus, f: Fetch = fetch, reloj
     form.set('client_secret', config.clientSecret)
     form.set('username', config.usuario)
     form.set('password', config.clave)
-    const r = await llamar(`${config.url}/oauth/token`, { method: 'POST', body: form, headers: { Accept: 'application/json' } })
+    const r = await llamar(`${config.url}/oauth/token`, { method: 'POST', body: form, headers: { Accept: 'application/json' } }, signal)
     if (!r.ok) throw new ErrorFactura('Factus rechazó las credenciales')
     const b = await r.json() as { access_token: string; expires_in: number }
     // Se renueva un minuto antes de que venza.
@@ -48,14 +44,13 @@ export function crearProveedorReal(config: ConfigFactus, f: Fetch = fetch, reloj
     return token.valor
   }
 
-  return {
-    async emitir(venta: Venta): Promise<FacturaEmitida> {
-      const t = await obtenerToken()
+  async function emitirSinLimite(venta: Venta, signal: AbortSignal): Promise<FacturaEmitida> {
+      const t = await obtenerToken(signal)
       const r = await llamar(`${config.url}/v2/bills/validate`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${t}`, 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(construirPayload(venta, config.rangoId)),
-      })
+      }, signal)
       if (r.status === 401) token = null
       const b = await r.json().catch(() => null) as Record<string, any> | null
       if (!r.ok) throw new ErrorFactura(mensajeDeError(b) ?? `Factus respondió ${r.status}`)
@@ -67,6 +62,23 @@ export function crearProveedorReal(config: ConfigFactus, f: Fetch = fetch, reloj
         urlPublica: String(d.links?.public_url ?? ''),
         emitidaEn: new Date(reloj() || Date.now()).toISOString(),
         simulada: false,
+      }
+  }
+
+  return {
+    /** Un solo límite de 15 s para todo: token, envío y lectura de las respuestas. */
+    async emitir(venta: Venta): Promise<FacturaEmitida> {
+      const control = new AbortController()
+      let temporizador: ReturnType<typeof setTimeout> | undefined
+      const limite = new Promise<never>((_, rechazar) => {
+        temporizador = setTimeout(() => { control.abort(); rechazar(new ErrorFactura('Factus no respondió a tiempo')) }, ESPERA_MAX_MS)
+      })
+      const trabajo = emitirSinLimite(venta, control.signal)
+      trabajo.catch(() => {}) // si gana el límite, el rechazo tardío del trabajo no queda sin atender
+      try {
+        return await Promise.race([trabajo, limite])
+      } finally {
+        clearTimeout(temporizador)
       }
     },
   }

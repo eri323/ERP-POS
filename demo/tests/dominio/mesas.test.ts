@@ -60,4 +60,28 @@ describe('cuentas por mesa', () => {
     expect(libre.cuenta).toEqual([])
     expect(libre.abiertaEn).toBeUndefined()
   })
+
+  test('cerrar una mesa cobra la cuenta del servidor: si cambió desde que se abrió el cobro, se frena', () => {
+    agregarACuenta(e, 'mesa-3', cover(2), ahora)
+    const vista = [...e.negocios.discoteca.mesas.find(m => m.id === 'mesa-3')!.cuenta]
+    agregarACuenta(e, 'mesa-3', tequila(1), luego) // otro equipo suma una botella
+    expect(() => registrarVenta(e, 'discoteca', { id: 'c2', mesaId: 'mesa-3', lineas: vista, pagos: [{ medio: 'tarjeta', monto: 40000 }] }, luego))
+      .toThrow(new ErrorDemo('La cuenta cambió, revísala'))
+    expect(e.negocios.discoteca.mesas.find(m => m.id === 'mesa-3')!.cuenta).toHaveLength(2)
+  })
+
+  test('cerrar otra vez una mesa ya cerrada (otro equipo, otro id) no cobra de nuevo', () => {
+    const m = agregarACuenta(e, 'mesa-3', tequila(1), ahora)
+    const lineas = [...m.cuenta]
+    registrarVenta(e, 'discoteca', { id: 'c3', mesaId: 'mesa-3', lineas, pagos: [{ medio: 'tarjeta', monto: 320000 }] }, luego)
+    expect(() => registrarVenta(e, 'discoteca', { id: 'c4', mesaId: 'mesa-3', lineas, pagos: [{ medio: 'tarjeta', monto: 320000 }] }, luego))
+      .toThrow(new ErrorDemo('Esta mesa ya se cerró'))
+    expect(e.negocios.discoteca.stock['dis-tequila']).toBe(2)
+    expect(e.negocios.discoteca.ventas).toHaveLength(1)
+  })
+
+  test('mesa que no existe al cobrar', () => {
+    expect(() => registrarVenta(e, 'discoteca', { id: 'c5', mesaId: 'mesa-99', lineas: [cover(1)], pagos: [{ medio: 'tarjeta', monto: 20000 }] }, luego))
+      .toThrow(new ErrorDemo('Mesa no encontrada'))
+  })
 })

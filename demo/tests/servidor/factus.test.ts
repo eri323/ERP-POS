@@ -108,6 +108,29 @@ describe('proveedor real', () => {
     expect(r.emitidaEn).toMatch(/^\d{4}-\d{2}-\d{2}T/)
   })
 
+  test('respuesta que llega pero cuyo cuerpo nunca termina → corta a los 15 s', async () => {
+    vi.useFakeTimers()
+    const colgada = { ok: true, status: 201, json: () => new Promise(() => {}) } as unknown as Response
+    const f = (url: string) => Promise.resolve(url.endsWith('/oauth/token') ? okToken() : colgada)
+    const promesa = crearProveedorReal(config, f as any).emitir(ventaMinimercado())
+    const esperado = expect(promesa).rejects.toThrow(new ErrorFactura('Factus no respondió a tiempo'))
+    await vi.advanceTimersByTimeAsync(15_001)
+    await esperado
+    vi.useRealTimers()
+  })
+
+  test('los 15 s son para toda la factura, token incluido', async () => {
+    vi.useFakeTimers()
+    const f = (url: string, init: RequestInit) => url.endsWith('/oauth/token')
+      ? new Promise<Response>(ok => setTimeout(() => ok(okToken()), 10_000))
+      : new Promise<Response>((_, rechazar) => init.signal!.addEventListener('abort', () => rechazar(new DOMException('abort', 'AbortError'))))
+    const promesa = crearProveedorReal(config, f as any).emitir(ventaMinimercado())
+    const esperado = expect(promesa).rejects.toThrow(new ErrorFactura('Factus no respondió a tiempo'))
+    await vi.advanceTimersByTimeAsync(15_001)
+    await esperado
+    vi.useRealTimers()
+  })
+
   test('más de 15 s → ErrorFactura("Factus no respondió a tiempo")', async () => {
     vi.useFakeTimers()
     const f = (url: string, init: RequestInit) => url.endsWith('/oauth/token')

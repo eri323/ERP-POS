@@ -128,8 +128,19 @@ export function registrarVenta(e: EstadoDemo, negocio: Negocio, entrada: Entrada
   const existente = n.ventas.find(v => v.id === entrada.id)
   if (existente) return existente
 
-  if (entrada.lineas.length === 0) throw new ErrorDemo('El carrito está vacío')
-  const c = cotizar(n, entrada.lineas, ahora)
+  // Una mesa se cobra con la cuenta que tiene el servidor, no con la copia de la pantalla:
+  // si otro equipo la cambió o ya la cerró, se frena en vez de cobrar de menos o dos veces.
+  let lineas = entrada.lineas
+  if (entrada.mesaId) {
+    const mesa = n.mesas.find(m => m.id === entrada.mesaId)
+    if (!mesa) throw new ErrorDemo('Mesa no encontrada')
+    if (mesa.cuenta.length === 0) throw new ErrorDemo('Esta mesa ya se cerró')
+    if (!mismasLineas(mesa.cuenta, entrada.lineas)) throw new ErrorDemo('La cuenta cambió, revísala')
+    lineas = mesa.cuenta
+  }
+
+  if (lineas.length === 0) throw new ErrorDemo('El carrito está vacío')
+  const c = cotizar(n, lineas, ahora)
   if (c.errores.length) throw new ErrorDemo(c.errores[0].mensaje)
 
   const pagos = entrada.pagos.filter(p => p.monto > 0)
@@ -170,6 +181,11 @@ export function registrarVenta(e: EstadoDemo, negocio: Negocio, entrada: Entrada
   }
   n.ventas.push(venta)
   return venta
+}
+
+function mismasLineas(a: LineaCarrito[], b: LineaCarrito[]): boolean {
+  const clave = (l: LineaCarrito) => `${l.productoId}|${l.presentacionId}|${l.cantidad}|${l.imei ?? ''}`
+  return a.length === b.length && a.every((l, i) => clave(l) === clave(b[i]))
 }
 
 export function marcarFacturada(e: EstadoDemo, negocio: Negocio, ventaId: string, f: FacturaEmitida): void {
