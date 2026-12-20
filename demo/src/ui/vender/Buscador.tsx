@@ -90,7 +90,7 @@ export const Buscador = forwardRef<HTMLInputElement, Props>(function Buscador({ 
           onChange={ev => { setTexto(ev.target.value); setActivo(0); setAviso('') }}
           onKeyDown={alTeclear}
           placeholder={estado.seriales.length ? 'Código de barras, IMEI o nombre' : 'Código de barras o nombre'}
-          className="campo h-14 w-full rounded-panel pl-12 pr-24 text-lg placeholder:text-texto-2/70"
+          className="campo h-14 w-full rounded-panel pl-12 pr-4 text-base sm:pr-24 sm:text-lg placeholder:text-texto-2/70"
         />
         <span aria-hidden className="pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 items-center gap-1.5 text-xs text-texto-2 sm:flex">
           <kbd className="tecla">Enter</kbd> agrega

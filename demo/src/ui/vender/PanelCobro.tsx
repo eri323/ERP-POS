@@ -66,9 +66,9 @@ export function PanelCobro({ negocio, total, enviando, error, onVolver, onConfir
 
       <div className="flex flex-col gap-4">
         {filas.map((f, i) => (
-          <fieldset key={i} className="entrar rounded-panel bg-panel p-3">
+          <fieldset key={i} className="entrar min-w-0 rounded-panel bg-panel p-3">
             <legend className="sr-only">Pago {i + 1}</legend>
-            <div role="radiogroup" aria-label={`Medio del pago ${i + 1}`} className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-2">
+            <div role="radiogroup" aria-label={`Medio del pago ${i + 1}`} className="grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-1.5">
               {medios.map(m => (
                 <button
                   key={m.id}

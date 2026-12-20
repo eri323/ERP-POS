@@ -104,7 +104,7 @@ export function Inventario({ negocio }: { negocio: Negocio }) {
             <p className="mt-1 text-sm text-texto-2">{resumen.numeroVentas} {resumen.numeroVentas === 1 ? 'venta' : 'ventas'}</p>
           </div>
         </section>
-        <Indicador icono={Receipt} titulo="Ticket promedio" valor={ticket ? formatearPesos(ticket) : '—'} detalle="Por cada venta de hoy" />
+        <Indicador className="col-span-2 sm:col-span-1" icono={Receipt} titulo="Ticket promedio" valor={ticket ? formatearPesos(ticket) : '—'} detalle="Por cada venta de hoy" />
         <Indicador icono={Boxes} titulo="Productos" valor={String(todas.length)} detalle={`En ${categorias.length} ${categorias.length === 1 ? 'categoría' : 'categorías'}`} />
         <Indicador
           icono={TriangleAlert}
@@ -139,7 +139,7 @@ export function Inventario({ negocio }: { negocio: Negocio }) {
                 aria-label="Buscar en existencias"
                 value={busqueda}
                 onChange={ev => setBusqueda(ev.target.value)}
-                placeholder="Buscar por nombre, categoría o código"
+                placeholder="Buscar producto o código"
                 className="campo h-11 w-full rounded-control pl-10 pr-3"
               />
             </div>
@@ -167,7 +167,7 @@ export function Inventario({ negocio }: { negocio: Negocio }) {
                     {p.nombre.slice(0, 1).toUpperCase()}
                   </span>
                   <span className="min-w-0">
-                    <span className="block truncate font-medium">{p.nombre}</span>
+                    <span className="line-clamp-2 font-medium sm:line-clamp-1">{p.nombre}</span>
                     <span className="mt-0.5 flex items-center gap-2 text-xs text-texto-2">
                       <span className="truncate">{p.categoria}</span>
                       {nivel !== 'sin_control' && p.stockMinimo > 0 && <span className="hidden shrink-0 sm:inline">· mínimo {kg.format(p.stockMinimo)}</span>}
@@ -194,7 +194,7 @@ export function Inventario({ negocio }: { negocio: Negocio }) {
           </ul>
         </section>
 
-        <div className="flex flex-col gap-6">
+        <div className="order-first flex flex-col gap-6 lg:order-none">
           <section aria-labelledby="bajos" className="tarjeta entrar overflow-hidden">
             <h2 id="bajos" className="flex items-center gap-2 border-b border-borde px-5 py-4 font-semibold">
               <span className="grid size-7 place-items-center rounded-lg bg-aviso-suave text-aviso"><TriangleAlert aria-hidden className="size-4" /></span>
@@ -251,16 +251,17 @@ export function Inventario({ negocio }: { negocio: Negocio }) {
   )
 }
 
-function Indicador({ icono: Icono, titulo, valor, detalle, tono }: {
+function Indicador({ icono: Icono, titulo, valor, detalle, tono, className = '' }: {
   icono: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
   titulo: string
   valor: string
   detalle: string
   tono?: 'aviso' | 'exito'
+  className?: string
 }) {
   const color = tono === 'aviso' ? 'bg-aviso-suave text-aviso' : tono === 'exito' ? 'bg-exito-suave text-exito' : 'bg-panel text-texto-2'
   return (
-    <div className="tarjeta entrar flex flex-col justify-between gap-4 p-5">
+    <div className={`tarjeta entrar flex flex-col justify-between gap-4 p-5 ${className}`}>
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-medium text-texto-2">{titulo}</h2>
         <span className={`grid size-9 place-items-center rounded-control ${color}`}><Icono aria-hidden className="size-4" /></span>

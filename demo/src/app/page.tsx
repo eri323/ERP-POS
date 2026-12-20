@@ -22,7 +22,7 @@ export default function Selector() {
             <span aria-hidden className="size-1.5 rounded-full bg-aviso" />
             ERP POS · Demo con datos de ejemplo
           </p>
-          <h1 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-5xl">¿Qué negocio tienes?</h1>
+          <h1 className="mt-5 text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-5xl">¿Qué negocio tienes?</h1>
           <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-texto-2">
             El mismo sistema se acomoda a cada negocio: cambian el catálogo, la forma de vender y lo que ves.
             Vende, factura ante la DIAN y mira el inventario desde el celular.
@@ -45,9 +45,9 @@ export default function Selector() {
                 <Link
                   href={`/${n.id}/vender`}
                   aria-keyshortcuts={n.tecla}
-                  className="tarjeta group grid grid-cols-[auto_1fr_auto] items-center gap-5 px-5 py-5 transition-[border-color,box-shadow,transform] duration-200 ease-out-quart hover:-translate-y-0.5 hover:border-acento/40 hover:shadow-[var(--sombra-2)] active:translate-y-0"
+                  className="tarjeta group grid grid-cols-[auto_1fr_auto] items-center gap-4 px-4 py-4 sm:gap-5 sm:px-5 sm:py-5 transition-[border-color,box-shadow,transform] duration-200 ease-out-quart hover:-translate-y-0.5 hover:border-acento/40 hover:shadow-[var(--sombra-2)] active:translate-y-0"
                 >
-                  <span className="grid size-14 place-items-center rounded-2xl bg-acento text-sobre-acento shadow-[inset_0_1px_0_oklch(1_0_0/0.2),0_6px_16px_-6px_var(--acento)]">
+                  <span className="grid size-12 place-items-center rounded-2xl sm:size-14 bg-acento text-sobre-acento shadow-[inset_0_1px_0_oklch(1_0_0/0.2),0_6px_16px_-6px_var(--acento)]">
                     <Icono aria-hidden className="size-7" strokeWidth={1.75} />
                   </span>
                   <span>
@@ -55,7 +55,7 @@ export default function Selector() {
                     <span className="mt-1 block text-texto-2">{n.frase}</span>
                   </span>
                   <span className="flex items-center gap-3 text-texto-2">
-                    <kbd className="tecla">{n.tecla}</kbd>
+                    <kbd className="tecla hidden sm:inline-grid">{n.tecla}</kbd>
                     <span className="grid size-9 place-items-center rounded-full bg-panel transition-colors duration-200 ease-out-quart group-hover:bg-acento group-hover:text-sobre-acento">
                       <ArrowRight aria-hidden className="size-4 transition-transform duration-200 ease-out-quart group-hover:translate-x-0.5" />
                     </span>

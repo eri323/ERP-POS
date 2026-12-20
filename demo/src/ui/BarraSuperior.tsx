@@ -49,7 +49,7 @@ export function BarraSuperior({ negocio }: { negocio: Negocio }) {
               <span className="block text-[15px]">{info.nombre}</span>
               <span className="block text-xs font-normal text-texto-2">Tienda de ejemplo</span>
             </span>
-            <ChevronDown aria-hidden className="size-4 text-texto-2" />
+            <ChevronDown aria-hidden className="hidden size-4 text-texto-2 sm:block" />
           </button>
           {cambio.abierto && (
             <div role="menu" className="flotante menu-abrir absolute left-0 top-[3.25rem] w-72 p-1.5">
@@ -78,7 +78,7 @@ export function BarraSuperior({ negocio }: { negocio: Negocio }) {
         </div>
 
         <nav aria-label="Secciones" className="flex min-w-0 flex-1 items-center md:justify-center">
-          <div className="flex max-w-full items-center gap-0.5 overflow-x-auto rounded-[12px] bg-panel p-1">
+          <div className="flex w-full items-center gap-0.5 overflow-x-auto rounded-[12px] bg-panel p-1 md:w-auto">
           {SECCIONES.map(s => {
             const href = `/${negocio}/${s.ruta}`
             const actual = ruta === href
@@ -87,7 +87,7 @@ export function BarraSuperior({ negocio }: { negocio: Negocio }) {
                 key={s.ruta}
                 href={href}
                 aria-current={actual ? 'page' : undefined}
-                className={`flex h-9 shrink-0 items-center rounded-[9px] px-3.5 text-sm font-medium transition-[color,background-color,box-shadow] duration-200 ease-out-quart ${actual ? 'bg-superficie text-texto shadow-[var(--sombra-1)]' : 'text-texto-2 hover:text-texto'}`}
+                className={`flex h-9 flex-1 items-center justify-center whitespace-nowrap rounded-[9px] px-2 text-[13px] font-medium sm:px-3.5 sm:text-sm md:flex-none transition-[color,background-color,box-shadow] duration-200 ease-out-quart ${actual ? 'bg-superficie text-texto shadow-[var(--sombra-1)]' : 'text-texto-2 hover:text-texto'}`}
               >
                 {s.corto
                   ? <><span className="sm:hidden">{s.corto}</span><span className="hidden sm:inline">{s.nombre}</span></>

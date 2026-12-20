@@ -29,9 +29,9 @@ export function Carrito({ filas, estado, recienAgregada, soloLectura, onCantidad
         return (
           <li
             key={linea.clave}
-            className={`grid grid-cols-[minmax(0,1fr)_auto_7.5rem_2.5rem] items-center gap-x-4 gap-y-1 py-3.5 pl-4 pr-2 transition-[background-color] sm:pl-5 ${error ? 'bg-peligro-suave shadow-[inset_3px_0_0_var(--color-peligro)]' : 'hover:bg-fondo'} ${linea.clave === recienAgregada ? 'linea-nueva' : ''}`}
+            className={`grid grid-cols-[auto_minmax(0,1fr)_2.5rem] items-center gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto_7.5rem_2.5rem] sm:gap-y-1 py-3.5 pl-4 pr-2 transition-[background-color] sm:pl-5 ${error ? 'bg-peligro-suave shadow-[inset_3px_0_0_var(--color-peligro)]' : 'hover:bg-fondo'} ${linea.clave === recienAgregada ? 'linea-nueva' : ''}`}
           >
-            <div className="min-w-0">
+            <div className="col-span-3 min-w-0 sm:col-span-1">
               <p className="truncate font-medium">{p.nombre}</p>
               <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-texto-2">
                 {linea.imei && <span className="font-mono">IMEI {agruparImei(linea.imei)}</span>}
@@ -60,7 +60,7 @@ export function Carrito({ filas, estado, recienAgregada, soloLectura, onCantidad
               )}
             </div>
 
-            <div className="justify-self-end">
+            <div className="justify-self-start sm:justify-self-end">
               {p.control === 'peso' && <span className="cifra">{kg.format(linea.cantidad)} kg</span>}
               {p.control === 'serial' && <span className="cifra text-texto-2">1</span>}
               {(p.control === 'cantidad' || p.control === 'sin_inventario') && (soloLectura || !onCantidad

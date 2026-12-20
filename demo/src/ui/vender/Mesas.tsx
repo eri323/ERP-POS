@@ -129,8 +129,8 @@ function CuentaMesa({ estado, mesaId, recargar, onVolver }: { estado: EstadoNego
   }
 
   return (
-    <main className="mx-auto grid w-full max-w-[1440px] flex-1 lg:grid-cols-[minmax(0,1fr)_26rem]">
-      <section aria-label={`Cuenta de ${mesa.nombre}`} className="flex min-w-0 flex-col gap-5 p-4 sm:p-6 lg:p-8">
+    <main className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_26rem]">
+      <section aria-label={`Cuenta de ${mesa.nombre}`} className={`min-w-0 flex-col gap-5 p-4 sm:p-6 lg:flex lg:p-8 ${paso === 'cuenta' ? 'flex' : 'hidden'}`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button type="button" onClick={onVolver} hidden={paso === 'cobrada'} className="-ml-2 flex h-9 items-center gap-1.5 rounded-control px-2 text-sm font-medium text-texto-2 transition-colors hover:bg-panel hover:text-texto">
             <ArrowLeft aria-hidden className="size-4" /> Volver a las mesas

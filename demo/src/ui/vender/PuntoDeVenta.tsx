@@ -94,10 +94,10 @@ function Caja({ negocio, estado, recargar }: { negocio: Negocio; estado: EstadoN
   const filasVenta = venta ? venta.lineas.map((l, i) => ({ linea: { ...l, clave: `v${i}` }, venta: l })) : null
 
   return (
-    <main className="mx-auto grid w-full max-w-[1440px] flex-1 lg:grid-cols-[minmax(0,1fr)_26rem]">
+    <main className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_26rem]">
       <p role="status" className="sr-only">{anuncio}</p>
 
-      <section aria-label="Venta" className="flex min-w-0 flex-col gap-5 p-4 sm:p-6 lg:p-8">
+      <section aria-label="Venta" className={`min-w-0 flex-col gap-5 p-4 sm:p-6 lg:flex lg:p-8 ${paso === 'carrito' ? 'flex' : 'hidden'}`}>
         {paso === 'carrito'
           ? <Buscador ref={buscador} estado={estado} imeisEnCarrito={lineas.flatMap(l => (l.imei ? [l.imei] : []))} onAgregar={agregar} onEnfocar={enfocar} />
           : <h1 className="text-xl font-semibold">{paso === 'cobro' ? 'Cobrando' : `Venta ${venta?.numero}`}</h1>}
@@ -123,15 +123,15 @@ function Caja({ negocio, estado, recargar }: { negocio: Negocio; estado: EstadoN
           )}
       </section>
 
-      <aside aria-label="Cobro" className="flex flex-col gap-5 border-t border-borde bg-superficie p-4 sm:p-6 lg:sticky lg:top-16 lg:h-[calc(100dvh-4rem)] lg:border-l lg:border-t-0 lg:p-8">
+      <aside aria-label="Cobro" className={`flex flex-col gap-5 border-t border-borde bg-superficie p-4 sm:p-6 lg:sticky ${paso === 'carrito' ? 'sticky bottom-0 z-10 gap-3 shadow-[0_-8px_24px_-12px_oklch(0.2_0.02_285/0.25)] lg:shadow-none' : ''} lg:top-16 lg:h-[calc(100dvh-4rem)] lg:border-l lg:border-t-0 lg:p-8`}>
         {paso === 'carrito' && (
           <>
-            <div className="rounded-panel bg-panel p-5">
+            <div className="rounded-panel bg-panel px-4 py-3 lg:p-5">
               <div className="flex items-baseline justify-between text-texto-2">
                 <span className="text-sm font-medium">Total a cobrar</span>
                 <span className="text-sm">{lineas.length} {lineas.length === 1 ? 'línea' : 'líneas'}</span>
               </div>
-              <p data-testid="total" className="cifra mt-2 text-right text-3xl font-bold tracking-tight whitespace-nowrap xl:text-[2.75rem]">{formatearPesos(cotizacion.total)}</p>
+              <p data-testid="total" className="cifra mt-1 text-right text-3xl font-bold lg:mt-2 tracking-tight whitespace-nowrap xl:text-[2.75rem]">{formatearPesos(cotizacion.total)}</p>
             </div>
             {hayErrores && <p className="rounded-control bg-peligro-suave px-3 py-2 text-sm font-medium text-peligro">Quita o corrige las líneas marcadas para poder cobrar.</p>}
             <dl className="mt-auto hidden gap-y-2 text-sm text-texto-2 lg:grid lg:grid-cols-[1fr_auto]">
@@ -199,7 +199,7 @@ function CarritoVacio({ estado, negocio, onAgregar }: { estado: EstadoNegocio; n
 
 function Esqueleto() {
   return (
-    <main aria-busy="true" aria-label="Cargando" className="mx-auto grid w-full max-w-[1440px] flex-1 lg:grid-cols-[minmax(0,1fr)_26rem]">
+    <main aria-busy="true" aria-label="Cargando" className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_26rem]">
       <div className="flex flex-col gap-4 p-6 lg:p-8">
         <div className="h-5 w-48 animate-pulse rounded bg-panel" />
         <div className="h-14 animate-pulse rounded-panel bg-panel" />
