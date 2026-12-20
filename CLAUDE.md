@@ -23,6 +23,7 @@ Tecnomora; lo de Tecnomora se acuerda por separado antes de empezar.
 |---|---|
 | `ERP POS.md` | Nota de origen (Obsidian): de dónde sale la idea, la conversación, las decisiones de producto y el alcance de la v1. Es historia: no la reescribas para reflejar decisiones nuevas |
 | `docs/modelo-de-datos.md` | **Modelo de datos vigente (v2).** Manda sobre la sección 6 de la nota. Cada decisión nueva se registra aquí, con fecha, en la sección 17 |
+| `demo/` | **Demo de ventas** (Next.js, estado en memoria del servidor, sin base de datos). Las reglas de «Arquitectura: lo que no se negocia» y «Pruebas obligatorias» **no** aplican aquí. Spec y plan en `docs/superpowers/` con fecha 2026-12-20. Comandos: `cd demo && npm test` (Vitest), `npx playwright test` (E2E), `npm run dev` |
 
 Las notas usan sintaxis de Obsidian (`[[enlaces]]`, callouts `> [!note]`, frontmatter). Respétala.
 
