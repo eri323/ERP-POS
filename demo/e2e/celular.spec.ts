@@ -62,3 +62,12 @@ test('lo que se le puede agregar: módulos bajo pedido en dos secciones', async 
   await expect(page.getByRole('region', { name: 'Para tener el negocio en la mano' }).getByRole('listitem')).toHaveCount(6)
   await expect(page.getByRole('region', { name: 'Según tu tipo de negocio' }).getByRole('listitem')).toHaveCount(15)
 })
+
+test('computador: los módulos caben en una pantalla sin scroll', async ({ page }) => {
+  for (const [width, height] of [[1280, 640], [1366, 650], [1920, 950]]) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/celulares/modulos')
+    await expect(page.getByRole('heading', { name: 'Nómina electrónica' })).toBeInViewport({ ratio: 1 })
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(0)
+  }
+})
