@@ -88,7 +88,7 @@ Antes de empezar: menú `⋯` → «Reiniciar demo». Ten el celular a mano.
 | 5:00 | Inventario | Pestaña Inventario → «Ver en el celular». El dueño escanea el QR. Vuelve a Vender y haz otra venta: el total del celular cambia solo. | El dueño ve su negocio desde donde esté. |
 | 6:30 | Licorería | Escanea `7702049000011` (aguardiente) y cambia la presentación a «Caja x12». Cobra con «Valor exacto». En Inventario, «Por acabarse» muestra whisky y vodka. | Vende por botella, six-pack o caja, y el inventario cuadra en unidades. |
 | 7:30 | Discoteca | Mesa 3: escanea `K001` dos veces (mojito). «Volver a las mesas»: queda ocupada con su total y la hora. Vuelve a la Mesa 3, escanea `B004` (tequila). «Cerrar cuenta» → Tarjeta → «Valor exacto» → Confirmar. La mesa queda libre. | Cuentas abiertas toda la noche, y se cobran al final. |
-| 9:00 | Lo que se le puede agregar | Recorre los seis módulos. | Esto es lo que ya está; esto se suma cuando el negocio lo necesite. |
+| 9:00 | Lo que se le puede agregar | Muestra los seis de arriba y nombra solo los que le sirven a ese negocio. | Esto es lo que ya está; esto se suma cuando el negocio lo necesite. |
 | 9:45 | `⋯` | «Reiniciar demo». | Queda lista para la próxima. |
 
 Atajos: `Enter` agrega el primer resultado, `F2` cobra (o empieza la venta siguiente), `Esc`
