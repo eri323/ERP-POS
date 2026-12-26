@@ -34,6 +34,21 @@ select m.empresa_id, m.id, (select id from fx where clave = 'b_sede') from m;
 insert into public.empresa_modulos (empresa_id, modulo, origen)
 select id, 'retoma', 'manual' from fx where clave = 'b_empresa';
 
+-- Un catálogo mínimo en B, para que ninguna de sus tablas esté vacía.
+select pruebas.actuar_como((select id from fx where clave = 'b_dueno'));
+do $$
+declare
+  v_variante uuid;
+begin
+  perform public.crear_marca('Marca B');
+  select c.variante_id into v_variante
+    from public.crear_producto('Producto B', p_precio => 1000, p_codigo_barras => 'B-1',
+                               p_categoria_id => public.crear_categoria('Categoría B')) c;
+  perform public.agregar_presentacion(v_variante, 'Caja x12', 12);
+end;
+$$;
+reset role;
+
 -- Todas las tablas de public con empresa_id, calculadas aquí (como postgres) para no depender de
 -- qué columnas ve el rol que prueba.
 create temp table tablas_empresa as
