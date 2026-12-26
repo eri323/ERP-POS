@@ -175,6 +175,16 @@ toast que se va.
 | `datos_incompletos` | Formulario | "Faltan datos. Completa los campos marcados." |
 | `plan_no_existe` | Alta de empresa (plataforma) | "El plan elegido no existe o ya no está activo." |
 | `accion_no_valida` | En la acción | "No pudimos hacer esto. Recarga la pantalla e intenta de nuevo." |
+| `sku_duplicado` | Campo | "Ese SKU ya lo tiene otro producto." |
+| `nombre_duplicado` | Campo | "Ya existe uno con ese nombre." |
+| `codigo_no_existe` | Campo | "Ese código no está en uso." |
+| `precio_no_valido` | Campo de precio | "Escribe un precio mayor que cero." |
+| `cantidad_no_valida` | Campo de cantidad | "Revisa la cantidad." |
+| `costo_no_valido` | Campo de costo | "Solo los servicios sin inventario llevan costo fijo, y no puede ser negativo." |
+| `control_no_valido` | "¿Cómo se controla?" | "Esa combinación no se puede. Solo lo que va por cantidad admite decimales o va sin inventario." |
+| `impuesto_no_valido` | Campo de impuesto | "Escoge el impuesto de este producto." |
+| `ultima_variante` | En la acción | "Es la única variante activa. Para dejar de vender el producto, desactívalo." |
+| `categoria_no_valida`, `marca_no_valida`, `producto_no_valido`, `variante_no_valida`, `presentacion_no_valida`, `cliente_no_valido` | En la acción | "No lo encontramos en tu empresa. Actualiza la lista e intenta de nuevo." |
 | Cualquier otro | Donde ocurrió | "No se pudo guardar. Intenta de nuevo; si se repite, escríbenos con este código: 7F3A." El código sirve para buscarlo en los registros |
 
 ## 6. Pantallas y sus estados
