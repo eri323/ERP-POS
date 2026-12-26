@@ -11,6 +11,9 @@ export function conLuhn(cuerpo14: string): string {
   return cuerpo14 + String((10 - (suma % 10)) % 10)
 }
 
+/** Lo propio de cada negocio. Caja, clientes y módulos los pone crearEstadoInicial. */
+export type SemillaNegocio = Omit<EstadoNegocio, 'modulos' | 'caja' | 'clientes'>
+
 interface Def {
   id: string
   nombre: string

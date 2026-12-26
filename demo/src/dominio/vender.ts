@@ -1,4 +1,6 @@
 import { calcularCambio, desglosarIva, formatearPesos, totalLinea } from './plata'
+import { turnoAbierto } from './caja'
+import { validarFiado } from './fiado'
 import { ErrorDemo } from './tipos'
 import type { EstadoDemo, EstadoNegocio, FacturaEmitida, LineaCarrito, LineaVenta, Negocio, Pago, Venta } from './tipos'
 
@@ -116,6 +118,7 @@ export interface EntradaVenta {
   lineas: LineaCarrito[]
   pagos: Pago[]
   mesaId?: string
+  clienteId?: string
 }
 
 /**
@@ -139,16 +142,20 @@ export function registrarVenta(e: EstadoDemo, negocio: Negocio, entrada: Entrada
     lineas = mesa.cuenta
   }
 
+  const turno = turnoAbierto(n)
   if (lineas.length === 0) throw new ErrorDemo('El carrito está vacío')
   const c = cotizar(n, lineas, ahora)
   if (c.errores.length) throw new ErrorDemo(c.errores[0].mensaje)
 
   const pagos = entrada.pagos.filter(p => p.monto > 0)
-  if (negocio !== 'celulares' && pagos.some(p => p.medio === 'retoma')) throw new ErrorDemo('La retoma solo aplica en celulares')
+  if (!n.modulos.includes('retoma') && pagos.some(p => p.medio === 'retoma')) throw new ErrorDemo('Este negocio no tiene prendida la retoma')
   const { faltan, vueltas } = calcularCambio(c.total, pagos)
   if (faltan > 0) throw new ErrorDemo(`Faltan ${formatearPesos(faltan)}`)
   const efectivo = pagos.filter(p => p.medio === 'efectivo').reduce((s, p) => s + p.monto, 0)
   if (vueltas > efectivo) throw new ErrorDemo('Las vueltas solo pueden salir del efectivo')
+
+  const fiado = pagos.filter(p => p.medio === 'fiado').reduce((s, p) => s + p.monto, 0)
+  const cliente = fiado > 0 ? validarFiado(n, entrada.clienteId, fiado) : undefined
 
   for (const l of c.lineas) {
     const p = n.productos.find(x => x.id === l.productoId)!
@@ -177,9 +184,12 @@ export function registrarVenta(e: EstadoDemo, negocio: Negocio, entrada: Entrada
     pagos,
     total: c.total,
     vueltas,
+    turno: turno.numero,
+    ...(cliente ? { clienteId: cliente.id } : {}),
     ...(entrada.mesaId ? { mesaId: entrada.mesaId } : {}),
   }
   n.ventas.push(venta)
+  cliente?.movimientos.push({ tipo: 'compra', monto: fiado, en: venta.fecha, ventaNumero: venta.numero })
   return venta
 }
 
@@ -191,6 +201,7 @@ function mismasLineas(a: LineaCarrito[], b: LineaCarrito[]): boolean {
 export function marcarFacturada(e: EstadoDemo, negocio: Negocio, ventaId: string, f: FacturaEmitida): void {
   const venta = e.negocios[negocio].ventas.find(v => v.id === ventaId)
   if (!venta) throw new ErrorDemo('Venta no encontrada')
+  if (venta.anulada) throw new ErrorDemo('Esta venta está anulada')
   venta.factura = f
   e.ultimaFactura = f
 }

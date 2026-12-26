@@ -1,7 +1,6 @@
-import type { EstadoNegocio } from '../tipos'
-import { sembrar } from './util'
+import { sembrar, type SemillaNegocio } from './util'
 
-export function sembrarLicoreria(): EstadoNegocio {
+export function sembrarLicoreria(): SemillaNegocio {
   const { productos, stock } = sembrar('licoreria', [
     { id: 'lic-aguardiente', nombre: 'Aguardiente tradicional 750 ml', categoria: 'Aguardiente', precio: 52000, codigo: '7702049000011', stock: 48, minimo: 12, impConsumo: 9800, extras: [{ nombre: 'Caja x12', factor: 12, precio: 594000 }] },
     { id: 'lic-aguardiente-ss', nombre: 'Aguardiente sin azúcar 375 ml', categoria: 'Aguardiente', precio: 29000, codigo: '7702049000028', stock: 30, minimo: 12, impConsumo: 4900 },

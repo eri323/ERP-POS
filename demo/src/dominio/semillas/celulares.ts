@@ -1,6 +1,6 @@
-import type { EstadoNegocio, UnidadSerial, Venta } from '../tipos'
+import type { UnidadSerial, Venta } from '../tipos'
 import { desglosarIva } from '../plata'
-import { conLuhn, sembrar } from './util'
+import { conLuhn, sembrar, type SemillaNegocio } from './util'
 
 const equipos = [
   { id: 'cel-ip15', nombre: 'iPhone 15 128 GB', precio: 3899000, tac: '35390211' },
@@ -10,7 +10,7 @@ const equipos = [
   { id: 'cel-rn13', nombre: 'Xiaomi Redmi Note 13 256 GB', precio: 989000, tac: '86754307' },
 ]
 
-export function sembrarCelulares(ahora: Date): EstadoNegocio {
+export function sembrarCelulares(ahora: Date): SemillaNegocio {
   const { productos, stock } = sembrar('celulares', [
     ...equipos.map(e => ({ id: e.id, nombre: e.nombre, categoria: 'Equipos', precio: e.precio, control: 'serial' as const, garantiaMeses: 12, minimo: 2 })),
     { id: 'acc-cargador20', nombre: 'Cargador USB-C 20 W', categoria: 'Accesorios', precio: 69000, codigo: '7701234500017', stock: 24, minimo: 6 },

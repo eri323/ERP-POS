@@ -54,7 +54,7 @@ export interface LineaVenta extends LineaCarrito {
   garantiaHasta?: string
 }
 
-export type MedioPago = 'efectivo' | 'tarjeta' | 'transferencia' | 'retoma'
+export type MedioPago = 'efectivo' | 'tarjeta' | 'transferencia' | 'retoma' | 'fiado'
 
 export interface Pago {
   medio: MedioPago
@@ -80,7 +80,13 @@ export interface Venta {
   total: number
   vueltas: number
   mesaId?: string
+  /** Quién queda debiendo, si parte del pago fue fiado. */
+  clienteId?: string
+  /** Número del turno de caja en que se cobró. */
+  turno?: number
   factura?: FacturaEmitida
+  /** Una venta no se borra: se anula, con motivo. */
+  anulada?: { motivo: string; en: string }
 }
 
 export interface Mesa {
@@ -90,6 +96,54 @@ export interface Mesa {
   abiertaEn?: string
 }
 
+/** Módulos que se prenden o se apagan por negocio. Los demás vienen siempre. */
+export type ModuloOpcional = 'fiado' | 'retoma'
+
+export interface MovimientoCaja {
+  tipo: 'entra' | 'sale'
+  monto: number
+  motivo: string
+  en: string
+}
+
+export interface Turno {
+  numero: number
+  base: number
+  abiertaEn: string
+  movimientos: MovimientoCaja[]
+}
+
+export interface CierreCaja {
+  numero: number
+  abiertaEn: string
+  cerradaEn: string
+  esperado: number
+  contado: number
+  /** contado − esperado: positivo sobra, negativo falta. */
+  diferencia: number
+}
+
+export interface Caja {
+  /** null: la caja está cerrada y no se puede vender. */
+  turno: Turno | null
+  cierres: CierreCaja[]
+}
+
+export interface MovimientoFiado {
+  tipo: 'compra' | 'abono' | 'anulacion'
+  monto: number
+  en: string
+  ventaNumero?: number
+}
+
+export interface Cliente {
+  id: string
+  nombre: string
+  /** Hasta cuánto se le fía. */
+  cupo: number
+  movimientos: MovimientoFiado[]
+}
+
 export interface EstadoNegocio {
   productos: Producto[]
   /** productoId → unidades base (kg si es por peso). Sin entrada para serial y sin_inventario. */
@@ -97,6 +151,9 @@ export interface EstadoNegocio {
   seriales: UnidadSerial[]
   ventas: Venta[]
   mesas: Mesa[]
+  modulos: ModuloOpcional[]
+  caja: Caja
+  clientes: Cliente[]
 }
 
 export interface EstadoDemo {

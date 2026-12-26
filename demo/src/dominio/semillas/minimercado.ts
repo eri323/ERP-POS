@@ -1,7 +1,6 @@
-import type { EstadoNegocio } from '../tipos'
-import { sembrar } from './util'
+import { sembrar, type SemillaNegocio } from './util'
 
-export function sembrarMinimercado(): EstadoNegocio {
+export function sembrarMinimercado(): SemillaNegocio {
   const { productos, stock } = sembrar('minimercado', [
     { id: 'min-arroz', nombre: 'Arroz blanco 1 kg', categoria: 'Granos', precio: 4900, codigo: '7707000000011', stock: 80, minimo: 20, iva: 0 },
     { id: 'min-frijol', nombre: 'Fríjol rojo 500 g', categoria: 'Granos', precio: 6200, codigo: '7707000000028', stock: 40, minimo: 10, iva: 0 },

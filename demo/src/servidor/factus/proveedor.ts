@@ -10,11 +10,15 @@ export { ErrorFactura } from './errores'
 
 const g = globalThis as unknown as { __proveedorFactura?: ProveedorFactura }
 
+export function facturaSimulada(): boolean {
+  return process.env.FACTUS_MODO !== 'real'
+}
+
 /** Real si FACTUS_MODO=real; si no, simulado. Se crea una vez para reutilizar el token. */
 export function obtenerProveedor(): ProveedorFactura {
   if (g.__proveedorFactura) return g.__proveedorFactura
   const env = process.env
-  g.__proveedorFactura = env.FACTUS_MODO === 'real'
+  g.__proveedorFactura = !facturaSimulada()
     ? crearProveedorReal({
         url: env.FACTUS_URL || 'https://api-sandbox.factus.com.co',
         clientId: env.FACTUS_CLIENT_ID ?? '',

@@ -43,7 +43,7 @@ export function parsearPesos(texto: string): number {
   return Number.isFinite(n) ? n : 0
 }
 
-export interface PedidoVenta { negocio: Negocio; id: string; lineas: LineaCarrito[]; pagos: Pago[]; mesaId?: string }
+export interface PedidoVenta { negocio: Negocio; id: string; lineas: LineaCarrito[]; pagos: Pago[]; mesaId?: string; clienteId?: string }
 
 /** Registra la venta en el servidor. El id lo genera quien abre el cobro: reintentar no la duplica. */
 export async function enviarVenta(pedido: PedidoVenta): Promise<{ venta: Venta } | { error: string }> {

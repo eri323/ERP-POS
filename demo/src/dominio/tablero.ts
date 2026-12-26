@@ -10,7 +10,7 @@ export interface Resumen {
 
 export function resumenDelDia(n: EstadoNegocio, hoy: Date): Resumen {
   const dia = formatearFecha(hoy.toISOString())
-  const deHoy = n.ventas.filter(v => formatearFecha(v.fecha) === dia)
+  const deHoy = n.ventas.filter(v => !v.anulada && formatearFecha(v.fecha) === dia)
 
   const unidades = new Map<string, number>()
   for (const v of deHoy) {
