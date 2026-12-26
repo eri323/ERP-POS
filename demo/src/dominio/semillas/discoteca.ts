@@ -1,7 +1,7 @@
-import type { EstadoNegocio, Mesa } from '../tipos'
-import { sembrar } from './util'
+import type { Mesa } from '../tipos'
+import { sembrar, type SemillaNegocio } from './util'
 
-export function sembrarDiscoteca(): EstadoNegocio {
+export function sembrarDiscoteca(): SemillaNegocio {
   const { productos, stock } = sembrar('discoteca', [
     { id: 'dis-cover', nombre: 'Cover', categoria: 'Entrada', precio: 20000, codigo: 'COVER', control: 'sin_inventario' },
     { id: 'dis-aguardiente', nombre: 'Botella aguardiente 750 ml', categoria: 'Botellas', precio: 120000, codigo: 'B001', stock: 40, minimo: 10 },

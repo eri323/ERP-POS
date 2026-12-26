@@ -11,14 +11,17 @@
  * El impuesto al consumo de licores NO se envía: en la demo es solo ilustrativo (spec §8).
  */
 import type { MedioPago, Venta } from '@/dominio/tipos'
+import { ErrorFactura } from './errores'
 
-const METODO: Record<MedioPago, string> = { efectivo: '10', tarjeta: '48', transferencia: '47', retoma: 'ZZZ' }
+const METODO: Record<Exclude<MedioPago, 'fiado'>, string> = { efectivo: '10', tarjeta: '48', transferencia: '47', retoma: 'ZZZ' }
 const dos = (n: number) => n.toFixed(2)
 
 export function construirPayload(venta: Venta, rangoId?: number): object {
   // El efectivo se reporta neto de vueltas para que la suma de pagos sea igual al total.
   let vueltas = venta.vueltas
   const pagos = venta.pagos.map(p => {
+    // Fiado es venta a crédito: pide plazo y comprador identificado, y eso todavía no se ha hecho.
+    if (p.medio === 'fiado') throw new ErrorFactura('Las ventas fiadas todavía no se pueden facturar con Factus')
     let monto = p.monto
     if (p.medio === 'efectivo' && vueltas > 0) {
       const quita = Math.min(vueltas, monto)

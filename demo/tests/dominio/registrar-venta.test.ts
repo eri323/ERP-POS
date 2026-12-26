@@ -55,7 +55,7 @@ describe('registrarVenta', () => {
 
   test('retoma fuera de celulares falla', () => {
     expect(() => registrarVenta(e, 'minimercado', { id: 'v1', lineas: [{ productoId: 'min-arroz', presentacionId: 'min-arroz-u', cantidad: 1 }], pagos: [{ medio: 'retoma', monto: 4900 }] }, ahora))
-      .toThrow('La retoma solo aplica en celulares')
+      .toThrow('Este negocio no tiene prendida la retoma')
   })
 
   test('carrito vacío falla', () => {
