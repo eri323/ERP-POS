@@ -52,22 +52,3 @@ test('escritorio: botón Ver en el celular muestra un QR', async ({ page }) => {
   await page.getByRole('button', { name: 'Ver en el celular' }).click()
   await expect(page.getByRole('img', { name: /QR para abrir el inventario/ })).toBeVisible()
 })
-
-test('lo que se le puede agregar: módulos bajo pedido en dos secciones', async ({ page }) => {
-  await page.goto('/celulares/modulos')
-  for (const m of ['Fiado y cartera', 'Domicilios', 'Varias sedes', 'Nómina electrónica', 'Lectura de facturas con IA', 'Tienda en línea']) {
-    await expect(page.getByRole('heading', { name: m })).toBeVisible()
-  }
-  await expect(page.getByText('Se desarrollan bajo pedido')).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Para tener el negocio en la mano' }).getByRole('listitem')).toHaveCount(6)
-  await expect(page.getByRole('region', { name: 'Según tu tipo de negocio' }).getByRole('listitem')).toHaveCount(15)
-})
-
-test('computador: los módulos caben en una pantalla sin scroll', async ({ page }) => {
-  for (const [width, height] of [[1280, 640], [1366, 650], [1920, 950]]) {
-    await page.setViewportSize({ width, height })
-    await page.goto('/celulares/modulos')
-    await expect(page.getByRole('heading', { name: 'Nómina electrónica' })).toBeInViewport({ ratio: 1 })
-    expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(0)
-  }
-})

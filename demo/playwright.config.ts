@@ -8,7 +8,9 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   timeout: 30_000,
-  use: { baseURL: `http://localhost:${PUERTO}`, locale: 'es-CO', trace: 'retain-on-failure' },
+  use: { baseURL: `http://localhost:${PUERTO}`, locale: 'es-CO', trace: 'retain-on-failure',
+    // Para usar un Chromium ya instalado (contenedores, CI) en vez del que descarga Playwright.
+    launchOptions: { executablePath: process.env.CHROMIUM_PATH || undefined } },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 800 } } }],
   webServer: {
     command: `npx next dev -p ${PUERTO}`,

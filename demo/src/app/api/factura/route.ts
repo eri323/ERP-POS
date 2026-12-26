@@ -19,6 +19,7 @@ export async function POST(req: Request) {
 
   const venta = leerEstado().negocios[negocio].ventas.find(v => v.id === ventaId)
   if (!venta) return json({ error: 'Venta no encontrada' }, 404)
+  if (venta.anulada) return json({ error: 'Esta venta está anulada' }, 422)
   if (venta.factura) return json(venta.factura)
 
   const clave = `${negocio}:${ventaId}`
