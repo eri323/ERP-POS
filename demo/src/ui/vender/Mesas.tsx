@@ -1,111 +1,100 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Clock } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import type { EstadoNegocio, LineaCarrito, Mesa, Pago, Venta } from '@/dominio/tipos'
 import { formatearPesos } from '@/dominio/plata'
 import { cotizar } from '@/dominio/vender'
-import { useEstadoDemo } from '../useEstadoDemo'
-import { Buscador } from './Buscador'
+import { AvisoCajaCerrada } from '../AvisoCajaCerrada'
+import { Cargando } from '../Cargando'
+import { formatearHora } from '../fechas'
+import { useAccion, useEstadoDemo } from '../ProveedorEstado'
+import { Visor } from '../Visor'
+import { Buscador, type ManejoBuscador } from './Buscador'
 import { Carrito } from './Carrito'
+import { Etiquetas } from './Etiquetas'
 import { PanelCobro } from './PanelCobro'
+import { CLASE_LATERAL } from './PuntoDeVenta'
+import { Tirilla } from './Tirilla'
 import { VentaCobrada } from './VentaCobrada'
 import { alinearCotizacion, enviarVenta } from './lineas'
-
-const hora = new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', hour: 'numeric', minute: '2-digit' })
 
 type Paso = 'cuenta' | 'cobro' | 'cobrada'
 
 export function Mesas() {
-  const { estado, recargar } = useEstadoDemo('discoteca')
+  const { estado } = useEstadoDemo()
   const [abierta, setAbierta] = useState<string | null>(null)
-  if (!estado) return <main aria-busy="true" className="mx-auto w-full max-w-[1440px] p-6"><div className="h-64 animate-pulse rounded-panel bg-panel" /></main>
-  if (abierta) return <CuentaMesa key={abierta} estado={estado} mesaId={abierta} recargar={recargar} onVolver={() => setAbierta(null)} />
-  return <Plano estado={estado} onAbrir={setAbierta} />
+  const mesa = estado?.mesas.find(m => m.id === abierta)
+  if (!estado) return <Cargando />
+  if (mesa) return <CuentaMesa key={mesa.id} estado={estado} mesa={mesa} onVolver={() => setAbierta(null)} />
+  return <Salon estado={estado} onAbrir={setAbierta} />
 }
 
-function Plano({ estado, onAbrir }: { estado: EstadoNegocio; onAbrir: (id: string) => void }) {
-  const ahora = new Date()
-  const ocupadas = estado.mesas.filter(m => m.cuenta.length > 0)
-  const enMesas = ocupadas.reduce((s, m) => s + cotizar(estado, m.cuenta, ahora).total, 0)
+function Salon({ estado, onAbrir }: { estado: EstadoNegocio; onAbrir: (id: string) => void }) {
+  const totales = new Map(estado.mesas.map(m => [m.id, m.cuenta.length ? cotizar(estado, m.cuenta, new Date()).total : 0]))
+  const ocupadas = estado.mesas.filter(m => m.cuenta.length > 0).length
+  const porCobrar = [...totales.values()].reduce((s, t) => s + t, 0)
   return (
-    <main className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">Mesas</h1>
-          <p className="mt-1 text-sm text-texto-2">Toca una mesa para abrir o seguir su cuenta.</p>
-        </div>
-        <p className="tarjeta px-4 py-2 text-sm text-texto-2">
-          {ocupadas.length} de {estado.mesas.length} ocupadas · por cobrar <span className="cifra font-semibold text-texto">{formatearPesos(enMesas)}</span>
-        </p>
+    <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-5 p-4 sm:p-6">
+      <AvisoCajaCerrada estado={estado} />
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <h1 className="text-2xl font-semibold">Mesas</h1>
+        <p className="text-texto-2">{ocupadas} de {estado.mesas.length} ocupadas, por cobrar <span className="cifra font-semibold text-texto">{formatearPesos(porCobrar)}</span></p>
       </div>
-      <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-        {estado.mesas.map(m => <li key={m.id}><BotonMesa mesa={m} estado={estado} onAbrir={onAbrir} /></li>)}
+      <ul className="grid flex-1 auto-rows-[minmax(9rem,1fr)] grid-cols-2 gap-3 sm:gap-4 lg:max-h-[44rem] lg:grid-cols-4">
+        {estado.mesas.map(m => {
+          const ocupada = m.cuenta.length > 0
+          return (
+            <li key={m.id} className="flex">
+              <button
+                type="button"
+                onClick={() => onAbrir(m.id)}
+                className={`flex w-full flex-col justify-between rounded-panel border p-4 text-left transition-colors duration-150 sm:p-5 ${ocupada ? 'border-acento bg-acento text-sobre-acento hover:bg-acento/90' : 'border-borde-control hover:border-acento hover:bg-acento-suave'}`}
+              >
+                <span className="letra-letrero text-xl">{m.nombre}</span>
+                {ocupada
+                  ? <span><span className="letra-visor block text-[1.625rem] leading-none whitespace-nowrap sm:text-3xl">{formatearPesos(totales.get(m.id)!)}</span>{m.abiertaEn && <span className="mt-1.5 block text-sm font-medium">desde {formatearHora(m.abiertaEn)}</span>}</span>
+                  : <span className="text-texto-2">Libre</span>}
+              </button>
+            </li>
+          )
+        })}
       </ul>
     </main>
   )
 }
 
-function BotonMesa({ mesa, estado, onAbrir }: { mesa: Mesa; estado: EstadoNegocio; onAbrir: (id: string) => void }) {
-  const ocupada = mesa.cuenta.length > 0
-  const total = ocupada ? cotizar(estado, mesa.cuenta, new Date()).total : 0
-  return (
-    <button
-      type="button"
-      onClick={() => onAbrir(mesa.id)}
-      className={`group flex min-h-40 w-full flex-col justify-between gap-6 rounded-panel border p-5 text-left transition-[border-color,box-shadow,transform] duration-200 ease-out-quart hover:-translate-y-0.5 active:translate-y-0 ${ocupada ? 'border-acento/40 bg-superficie shadow-[var(--sombra-2),inset_0_3px_0_var(--acento)] hover:border-acento' : 'border-dashed border-borde-control/60 bg-superficie/50 hover:border-acento hover:bg-superficie hover:shadow-[var(--sombra-1)]'}`}
-    >
-      <span className="flex items-center justify-between gap-2">
-        <span className="text-lg font-semibold">{mesa.nombre}</span>
-        <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${ocupada ? 'bg-acento-suave text-acento' : 'bg-panel text-texto-2'}`}><span aria-hidden className={`size-1.5 rounded-full ${ocupada ? 'bg-acento' : 'bg-texto-2/50'}`} />{ocupada ? 'Ocupada' : 'Libre'}</span>
-      </span>
-      {ocupada && (
-        <span>
-          <span className="cifra block text-2xl font-bold tracking-tight">{formatearPesos(total)}</span>
-          {mesa.abiertaEn && <span className="mt-1 flex items-center gap-1 text-sm text-texto-2"><Clock aria-hidden className="size-3.5" />desde las {hora.format(new Date(mesa.abiertaEn))}</span>}
-        </span>
-      )}
-    </button>
-  )
-}
-
-function CuentaMesa({ estado, mesaId, recargar, onVolver }: { estado: EstadoNegocio; mesaId: string; recargar: () => Promise<void>; onVolver: () => void }) {
-  const mesaServidor = estado.mesas.find(m => m.id === mesaId)!
-  const [mesa, setMesa] = useState<Mesa>(mesaServidor)
+function CuentaMesa({ estado, mesa, onVolver }: { estado: EstadoNegocio; mesa: Mesa; onVolver: () => void }) {
+  const { negocio, recargar } = useEstadoDemo()
+  const cuentaMesa = useAccion(`/api/mesas/${mesa.id}`)
   const [paso, setPaso] = useState<Paso>('cuenta')
-  const [aviso, setAviso] = useState('')
+  /** La cuenta que se está cobrando, congelada: si otro mesero la cambia, el servidor lo frena. */
+  const [enCobro, setEnCobro] = useState<LineaCarrito[]>([])
+  const [recien, setRecien] = useState<string>()
   const [venta, setVenta] = useState<Venta | null>(null)
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
   const idVenta = useRef('')
-  const buscador = useRef<HTMLInputElement>(null)
+  const buscador = useRef<ManejoBuscador>(null)
 
-  // Si otro equipo cambió la mesa (otro mesero), se toma la versión del servidor.
-  useEffect(() => { if (paso === 'cuenta') setMesa(mesaServidor) }, [mesaServidor, paso])
+  const cuenta = paso === 'cobro' ? enCobro : mesa.cuenta
+  const cot = cotizar(estado, cuenta, new Date())
+  const filas = alinearCotizacion(cuenta.map((l, i) => ({ ...l, clave: `${mesa.id}-${i}` })), cot)
+  const puedeCerrar = mesa.cuenta.length > 0 && cot.errores.length === 0 && estado.caja.turno !== null
 
-  const cot = cotizar(estado, mesa.cuenta, new Date())
-  const filas = alinearCotizacion(mesa.cuenta.map((l, i) => ({ ...l, clave: `${mesaId}-${i}` })), cot)
-  const enfocar = () => requestAnimationFrame(() => buscador.current?.focus())
-
-  async function accion(cuerpo: object) {
-    try {
-      const r = await fetch(`/api/mesas/${mesaId}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo) })
-      const b = await r.json()
-      if (!r.ok) return setAviso(b.error ?? 'No se pudo cambiar la cuenta')
-      setAviso('')
-      setMesa(b)
-      recargar()
-    } catch {
-      setAviso('Sin conexión con el servidor de la demo')
-    }
+  async function pedir(linea: LineaCarrito) {
+    const i = mesa.cuenta.findIndex(l => l.productoId === linea.productoId && l.presentacionId === linea.presentacionId)
+    if (await cuentaMesa.enviar({ accion: 'agregar', linea })) setRecien(`${mesa.id}-${i >= 0 ? i : mesa.cuenta.length}`)
+    buscador.current?.enfocar()
   }
 
   const abrirCobro = useCallback(() => {
-    if (mesa.cuenta.length === 0) return
+    if (!puedeCerrar) return
     idVenta.current = crypto.randomUUID()
+    setEnCobro(mesa.cuenta)
     setError('')
     setPaso('cobro')
-  }, [mesa.cuenta.length])
+  }, [puedeCerrar, mesa.cuenta])
 
   useEffect(() => {
     const alTecla = (ev: KeyboardEvent) => {
@@ -118,9 +107,9 @@ function CuentaMesa({ estado, mesaId, recargar, onVolver }: { estado: EstadoNego
     return () => window.removeEventListener('keydown', alTecla)
   }, [paso, abrirCobro, onVolver])
 
-  async function confirmar(pagos: Pago[]) {
+  async function confirmar(pagos: Pago[], clienteId?: string) {
     setEnviando(true)
-    const r = await enviarVenta({ negocio: 'discoteca', id: idVenta.current, lineas: mesa.cuenta, pagos, mesaId })
+    const r = await enviarVenta({ negocio, id: idVenta.current, lineas: enCobro, pagos, mesaId: mesa.id, clienteId })
     setEnviando(false)
     if ('error' in r) return setError(r.error)
     setVenta(r.venta)
@@ -128,61 +117,54 @@ function CuentaMesa({ estado, mesaId, recargar, onVolver }: { estado: EstadoNego
     recargar()
   }
 
-  return (
-    <main className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_26rem]">
-      <section aria-label={`Cuenta de ${mesa.nombre}`} className={`min-w-0 flex-col gap-5 p-4 sm:p-6 lg:flex lg:p-8 ${paso === 'cuenta' ? 'flex' : 'hidden'}`}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <button type="button" onClick={onVolver} hidden={paso === 'cobrada'} className="-ml-2 flex h-9 items-center gap-1.5 rounded-control px-2 text-sm font-medium text-texto-2 transition-colors hover:bg-panel hover:text-texto">
-            <ArrowLeft aria-hidden className="size-4" /> Volver a las mesas
-          </button>
-          <h1 className="text-xl font-semibold">
-            {mesa.nombre}
-            {mesa.abiertaEn && <span className="ml-2 text-sm font-normal text-texto-2">abierta desde las {hora.format(new Date(mesa.abiertaEn))}</span>}
-          </h1>
-        </div>
+  const vendida = venta && (estado.ventas.find(v => v.id === venta.id) ?? venta)
 
+  return (
+    <main className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-[minmax(0,1fr)] content-start lg:grid-cols-[minmax(0,1fr)_25rem] lg:content-stretch">
+      <section aria-label={`Cuenta de ${mesa.nombre}`} className={`min-w-0 flex-col gap-5 p-4 sm:p-6 lg:flex ${paso === 'cobro' ? 'hidden' : 'flex'} ${paso === 'cobrada' ? 'order-last lg:order-none' : ''}`}>
+        {paso !== 'cobrada' && (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="letra-letrero text-2xl">{mesa.nombre}</h1>
+            <button type="button" onClick={onVolver} className="boton-quieto -mr-2 flex h-11 items-center gap-1.5 px-3">
+              <ArrowLeft aria-hidden className="size-4" /> Volver a las mesas
+            </button>
+          </div>
+        )}
         {paso === 'cuenta' && (
           <>
-            <Buscador ref={buscador} estado={estado} imeisEnCarrito={[]} onEnfocar={enfocar} onAgregar={(l: LineaCarrito) => { accion({ accion: 'agregar', linea: l }); enfocar() }} />
-            {aviso && <p role="alert" className="rounded-control bg-peligro-suave px-3 py-2 font-medium text-peligro">{aviso}</p>}
+            <AvisoCajaCerrada estado={estado} />
+            <Buscador ref={buscador} estado={estado} imeisEnCarrito={[]} onAgregar={pedir} />
+            {cuentaMesa.error && <p role="alert" className="rounded-control bg-peligro-suave px-3 py-2 font-medium text-peligro">{cuentaMesa.error}</p>}
           </>
         )}
-
-        {mesa.cuenta.length === 0 && paso === 'cuenta'
-          ? <p className="rounded-panel border border-dashed border-borde bg-superficie/60 px-6 py-14 text-center text-texto-2">La mesa está libre. Lo primero que pidan abre la cuenta.</p>
-          : (
-            <div className="tarjeta entrar overflow-hidden">
-            <Carrito
-              filas={venta ? venta.lineas.map((l, i) => ({ linea: { ...l, clave: `v${i}` }, venta: l })) : filas}
-              estado={estado}
-              soloLectura={paso !== 'cuenta'}
-              onQuitar={clave => accion({ accion: 'quitar', indice: Number(clave.split('-').pop()) })}
-            />
+        {paso === 'cobrada' && vendida
+          ? <div className="lg:py-4"><Tirilla venta={vendida} negocio={negocio} estado={estado} imprimir /></div>
+          : cuenta.length > 0 && (
+            <div className="tarjeta overflow-hidden">
+              <Carrito
+                filas={filas}
+                estado={estado}
+                recienAgregada={recien}
+                soloLectura={paso !== 'cuenta'}
+                onQuitar={clave => { setRecien(undefined); cuentaMesa.enviar({ accion: 'quitar', indice: Number(clave.split('-').pop()) }) }}
+              />
             </div>
           )}
+        {paso === 'cuenta' && cuenta.length === 0 && <Etiquetas estado={estado} cuantos={8} onElegir={c => buscador.current?.escanear(c)} />}
       </section>
 
-      <aside aria-label="Cobro" className="flex flex-col gap-5 border-t border-borde bg-superficie p-4 sm:p-6 lg:sticky lg:top-16 lg:h-[calc(100dvh-4rem)] lg:border-l lg:border-t-0 lg:p-8">
+      <aside aria-label="Cobro" className={`${CLASE_LATERAL} ${paso === 'cuenta' ? 'sticky bottom-0 z-10 gap-3 self-end border-t lg:self-auto lg:border-t-0' : ''}`}>
         {paso === 'cuenta' && (
           <>
-            <div className="rounded-panel bg-panel p-5">
-              <p className="text-sm font-medium text-texto-2">Cuenta de {mesa.nombre}</p>
-              <p data-testid="total" className="cifra mt-2 text-right text-3xl font-bold tracking-tight whitespace-nowrap xl:text-[2.75rem]">{formatearPesos(cot.total)}</p>
-            </div>
-            <p className="text-sm text-texto-2">El inventario se descuenta al cerrar la cuenta.</p>
-            <button
-              type="button"
-              disabled={mesa.cuenta.length === 0}
-              onClick={abrirCobro}
-              aria-keyshortcuts="F2"
-              className="boton-primario mt-auto flex h-14 items-center justify-center gap-3 rounded-panel text-lg font-semibold"
-            >
-              Cerrar cuenta <kbd className="rounded-md border border-sobre-acento/30 bg-sobre-acento/10 px-1.5 font-mono text-xs font-medium">F2</kbd>
+            <Visor etiqueta={`Cuenta de ${mesa.nombre}`} valor={cot.total} nota={mesa.abiertaEn && `desde ${formatearHora(mesa.abiertaEn)}`} testId="total" bajo />
+            <p className="hidden text-sm text-texto-2 lg:block">El inventario se descuenta al cerrar la cuenta.</p>
+            <button type="button" disabled={!puedeCerrar} onClick={abrirCobro} aria-keyshortcuts="F2" className="boton-primario mt-auto flex h-14 shrink-0 items-center justify-center gap-3 text-lg">
+              Cerrar cuenta <kbd className="tecla">F2</kbd>
             </button>
           </>
         )}
-        {paso === 'cobro' && <PanelCobro negocio="discoteca" total={cot.total} enviando={enviando} error={error} onVolver={() => setPaso('cuenta')} onConfirmar={confirmar} />}
-        {paso === 'cobrada' && venta && <VentaCobrada venta={venta} negocio="discoteca" onFacturada={recargar} siguiente="Volver a las mesas" onSiguiente={onVolver} />}
+        {paso === 'cobro' && <PanelCobro estado={estado} total={cot.total} enviando={enviando} error={error} volverA="Volver a la cuenta" onVolver={() => setPaso('cuenta')} onConfirmar={confirmar} />}
+        {paso === 'cobrada' && vendida && <VentaCobrada venta={vendida} siguiente="Volver a las mesas" onSiguiente={onVolver} />}
       </aside>
     </main>
   )

@@ -1,71 +1,91 @@
+import { ViewTransition } from 'react'
 import Link from 'next/link'
-import { ArrowRight, FileCheck2, Smartphone, Zap } from 'lucide-react'
+import type { Negocio } from '@/dominio/tipos'
 import { AtajosSelector } from '@/ui/AtajosSelector'
 import { INFO_NEGOCIOS } from '@/ui/negocios'
 
-const PUNTOS = [
-  { icono: Zap, texto: 'Vende con el teclado y el lector' },
-  { icono: FileCheck2, texto: 'Factura electrónica ante la DIAN' },
-  { icono: Smartphone, texto: 'El inventario, en vivo en el celular' },
-]
+/** Lo que sale impreso en cada local: ahí se ve en qué se diferencian. */
+const MUESTRAS: Record<Negocio, { detalle: string; valor?: string }[]> = {
+  celulares: [
+    { detalle: 'iPhone 15 128 GB', valor: '3.899.000' },
+    { detalle: 'IMEI 35 390211 000100' },
+    { detalle: 'Garantía 12 meses' },
+    { detalle: 'Vidrio templado', valor: '25.000' },
+    { detalle: 'Recibe retoma', valor: '−800.000' },
+    { detalle: 'PAGA', valor: '3.124.000' },
+  ],
+  licoreria: [
+    { detalle: 'Aguardiente 750 ml' },
+    { detalle: '1 caja x12', valor: '594.000' },
+    { detalle: 'Cerveza lata 330 ml' },
+    { detalle: '2 six-pack', valor: '43.000' },
+    { detalle: 'Salen 24 unidades' },
+    { detalle: 'TOTAL', valor: '637.000' },
+  ],
+  minimercado: [
+    { detalle: 'Arroz blanco 1 kg', valor: '4.900' },
+    { detalle: 'Leche entera 1,1 L', valor: '4.800' },
+    { detalle: 'Aguacate Hass' },
+    { detalle: '0,75 kg × 6.900', valor: '5.175' },
+    { detalle: 'Fiado a Carmen' },
+    { detalle: 'QUEDA DEBIENDO', valor: '14.875' },
+  ],
+  discoteca: [
+    { detalle: 'Mesa 3' },
+    { detalle: 'Desde 9:40 p. m.' },
+    { detalle: '2 mojito', valor: '56.000' },
+    { detalle: '1 botella tequila', valor: '320.000' },
+    { detalle: 'Cuenta abierta' },
+    { detalle: 'VA EN', valor: '376.000' },
+  ],
+}
 
 export default function Selector() {
   return (
-    <div className="relative isolate min-h-dvh overflow-hidden">
-      {/* Luz de fondo muy tenue: da profundidad sin volverse decoración. */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[32rem] bg-[radial-gradient(60rem_28rem_at_15%_-10%,oklch(0.46_0.16_292/0.09),transparent_70%)]" />
+    <main className="flex min-h-dvh flex-col">
+      <AtajosSelector />
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3 px-5 py-7 sm:px-8 lg:py-9">
+        <h1 className="letra-letrero text-[2.25rem] leading-none sm:text-[3rem]">¿Qué negocio tienes?</h1>
+        <p className="max-w-[52ch] text-texto-2">
+          Es un solo sistema que cambia con cada tienda. Esta demo usa datos inventados y no guarda nada al apagarse.
+        </p>
+      </div>
 
-      <main className="mx-auto grid min-h-dvh max-w-6xl content-center gap-12 px-6 py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
-        <AtajosSelector />
-        <div className="entrar self-center">
-          <p className="inline-flex items-center gap-2 rounded-full border border-borde bg-superficie px-3 py-1 text-sm font-medium text-texto-2 shadow-[var(--sombra-1)]">
-            <span aria-hidden className="size-1.5 rounded-full bg-aviso" />
-            ERP POS · Demo con datos de ejemplo
-          </p>
-          <h1 className="mt-5 text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-5xl">¿Qué negocio tienes?</h1>
-          <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-texto-2">
-            El mismo sistema se acomoda a cada negocio: cambian el catálogo, la forma de vender y lo que ves.
-            Vende, factura ante la DIAN y mira el inventario desde el celular.
-          </p>
-          <ul className="mt-8 flex flex-col gap-3">
-            {PUNTOS.map(({ icono: Icono, texto }) => (
-              <li key={texto} className="flex items-center gap-3 text-sm font-medium">
-                <span className="grid size-8 place-items-center rounded-lg border border-borde bg-superficie text-texto-2 shadow-[var(--sombra-1)]"><Icono aria-hidden className="size-4" /></span>
-                {texto}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <ol className="flex flex-col gap-3" aria-label="Tipos de negocio">
-          {INFO_NEGOCIOS.map((n, i) => {
-            const Icono = n.icono
-            return (
-              <li key={n.id} data-negocio={n.id} className="entrar" style={{ animationDelay: `${40 + i * 40}ms` }}>
+      <ol aria-label="Tipos de negocio" className="grid flex-1 sm:grid-cols-2 lg:grid-cols-4">
+        {INFO_NEGOCIOS.map(n => {
+          const Icono = n.icono
+          return (
+            <li key={n.id} data-negocio={n.id} className="flex">
+              <ViewTransition name={`letrero-${n.id}`} share="letrero" default="none">
                 <Link
                   href={`/${n.id}/vender`}
                   aria-keyshortcuts={n.tecla}
-                  className="tarjeta group grid grid-cols-[auto_1fr_auto] items-center gap-4 px-4 py-4 sm:gap-5 sm:px-5 sm:py-5 transition-[border-color,box-shadow,transform] duration-200 ease-out-quart hover:-translate-y-0.5 hover:border-acento/40 hover:shadow-[var(--sombra-2)] active:translate-y-0"
+                  className="group relative flex w-full flex-col overflow-hidden bg-letrero text-sobre-letrero -outline-offset-8 focus-visible:outline-sobre-letrero"
                 >
-                  <span className="grid size-12 place-items-center rounded-2xl sm:size-14 bg-acento text-sobre-acento shadow-[inset_0_1px_0_oklch(1_0_0/0.2),0_6px_16px_-6px_var(--acento)]">
-                    <Icono aria-hidden className="size-7" strokeWidth={1.75} />
+                  <span className="flex flex-col gap-2 p-5 sm:p-7">
+                    <span className="flex items-center justify-between">
+                      <Icono aria-hidden className="size-7" strokeWidth={1.75} />
+                      <kbd className="tecla hidden lg:inline-grid">{n.tecla}</kbd>
+                    </span>
+                    <span className="letra-letrero mt-1 text-[1.75rem] leading-tight lg:text-[clamp(1.5rem,2.5vw,2.75rem)]">{n.nombre}</span>
+                    <span className="max-w-[34ch] leading-snug">{n.frase}</span>
                   </span>
-                  <span>
-                    <span className="block text-xl font-semibold tracking-tight">{n.nombre}</span>
-                    <span className="mt-1 block text-texto-2">{n.frase}</span>
-                  </span>
-                  <span className="flex items-center gap-3 text-texto-2">
-                    <kbd className="tecla hidden sm:inline-grid">{n.tecla}</kbd>
-                    <span className="grid size-9 place-items-center rounded-full bg-panel transition-colors duration-200 ease-out-quart group-hover:bg-acento group-hover:text-sobre-acento">
-                      <ArrowRight aria-hidden className="size-4 transition-transform duration-200 ease-out-quart group-hover:translate-x-0.5" />
+                  <span aria-hidden className="mt-auto hidden px-7 pt-6 sm:block">
+                    <span className="papel block translate-y-4 px-4 pb-12 pt-5 font-mono text-[13px] leading-7 xl:px-5 xl:text-sm xl:leading-8 transition-transform duration-200 ease-out-quart group-hover:translate-y-0 group-focus-visible:translate-y-0">
+                      {MUESTRAS[n.id].map(m => (
+                        <span key={m.detalle} className="flex justify-between gap-3 last:mt-2 last:border-t last:border-dashed last:border-borde last:pt-2 last:font-bold">
+                          <span className="truncate">{m.detalle}</span>
+                          {m.valor && <span>{m.valor}</span>}
+                        </span>
+                      ))}
                     </span>
                   </span>
                 </Link>
-              </li>
-            )
-          })}
-        </ol>
-      </main>
-    </div>
+              </ViewTransition>
+            </li>
+          )
+        })}
+      </ol>
+    </main>
   )
 }

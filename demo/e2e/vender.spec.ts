@@ -45,7 +45,7 @@ test('minimercado: productos, peso, efectivo con vueltas y factura', async ({ pa
   await expect(page.getByRole('heading', { name: /Venta \d+ cobrada/ })).toBeVisible()
 
   await page.getByRole('button', { name: 'Emitir factura electrónica' }).click()
-  await expect(page.getByText('Enviando a la DIAN…')).toBeVisible()
+  await expect(page.getByText('Simulando el envío a la DIAN…')).toBeVisible()
   await expect(page.getByText('Aceptada')).toBeVisible({ timeout: 10_000 })
   await expect(page.getByText(/SIMULADA-/)).toBeVisible()
   await expect(page.getByText('Factura simulada: sin conexión con Factus')).toBeVisible()
@@ -87,5 +87,5 @@ test('celulares: retoma más tarjeta por lo que falta (paso del guion)', async (
   await expect(page.getByRole('textbox', { name: 'Monto 2' })).toHaveValue('3.124.000')
   await page.getByRole('button', { name: 'Confirmar venta' }).click()
   await expect(page.getByRole('heading', { name: /cobrada/ })).toBeVisible()
-  await expect(page.getByText(/Garantía de .* hasta/)).toBeVisible()
+  await expect(page.getByRole('article', { name: /Tirilla/ }).getByText(/Garantía hasta/)).toBeVisible()
 })
