@@ -12,6 +12,18 @@ export interface ConfigFactus {
   rangoId?: number
 }
 
+/** Lo que se lee de una respuesta de Factus. Todo es opcional: puede llegar vacía o con otra forma. */
+interface RespuestaFactus {
+  message?: unknown
+  errors?: unknown
+  data?: {
+    number?: unknown
+    cufe?: unknown
+    links?: { qr?: unknown; public_url?: unknown }
+    errors?: unknown
+  }
+}
+
 type Fetch = (url: string, init: RequestInit) => Promise<Response>
 
 const ESPERA_MAX_MS = 15_000
@@ -52,14 +64,14 @@ export function crearProveedorReal(config: ConfigFactus, f: Fetch = fetch, reloj
         body: JSON.stringify(construirPayload(venta, config.rangoId)),
       }, signal)
       if (r.status === 401) token = null
-      const b = await r.json().catch(() => null) as Record<string, any> | null
+      const b = await r.json().catch(() => null) as RespuestaFactus | null
       if (!r.ok) throw new ErrorFactura(mensajeDeError(b) ?? `Factus respondió ${r.status}`)
-      const d = b?.data ?? {}
+      const d = b?.data
       return {
-        numero: String(d.number ?? ''),
-        cufe: String(d.cufe ?? ''),
-        qrUrl: String(d.links?.qr ?? ''),
-        urlPublica: String(d.links?.public_url ?? ''),
+        numero: String(d?.number ?? ''),
+        cufe: String(d?.cufe ?? ''),
+        qrUrl: String(d?.links?.qr ?? ''),
+        urlPublica: String(d?.links?.public_url ?? ''),
         emitidaEn: new Date(reloj() || Date.now()).toISOString(),
         simulada: false,
       }
@@ -85,7 +97,7 @@ export function crearProveedorReal(config: ConfigFactus, f: Fetch = fetch, reloj
 }
 
 /** La forma del error no está documentada: se prueba message y luego data.errors. */
-function mensajeDeError(b: Record<string, any> | null): string | null {
+function mensajeDeError(b: RespuestaFactus | null): string | null {
   if (!b) return null
   if (typeof b.message === 'string' && b.message) return b.message
   const errores = b.data?.errors ?? b.errors
