@@ -15,7 +15,7 @@ import type { MedioPago, Venta } from '@/dominio/tipos'
 const METODO: Record<MedioPago, string> = { efectivo: '10', tarjeta: '48', transferencia: '47', retoma: 'ZZZ' }
 const dos = (n: number) => n.toFixed(2)
 
-export function construirPayload(venta: Venta, rangoId?: number): object {
+export function construirPayload(venta: Venta, rangoId?: number) {
   // El efectivo se reporta neto de vueltas para que la suma de pagos sea igual al total.
   let vueltas = venta.vueltas
   const pagos = venta.pagos.map(p => {
