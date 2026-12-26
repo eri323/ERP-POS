@@ -4,10 +4,8 @@ import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import { INFO_NEGOCIOS } from './negocios'
 
+/** La tecla que guardó el script de app/layout.tsx si alguien la pulsó antes de que cargara la página. */
 type VentanaConTecla = Window & { __teclaPortada?: string }
-
-// Corre apenas llega el HTML: guarda la tecla de quien no espera a que la página termine de cargar.
-const GUARDAR_TECLA = `addEventListener('keydown',function(e){if(!e.ctrlKey&&!e.metaKey&&!e.altKey)window.__teclaPortada=e.key})`
 
 /** En la portada, las teclas 1 a 4 entran al negocio. */
 export function AtajosSelector() {
@@ -27,5 +25,5 @@ export function AtajosSelector() {
     window.addEventListener('keydown', alPresionar)
     return () => window.removeEventListener('keydown', alPresionar)
   }, [router])
-  return <script dangerouslySetInnerHTML={{ __html: GUARDAR_TECLA }} />
+  return null
 }
