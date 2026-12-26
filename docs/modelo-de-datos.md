@@ -145,13 +145,13 @@ web vive en el producto.
 
 | Tabla | Columnas clave | Notas |
 |---|---|---|
-| `impuestos` | `id`, `empresa_id`, `nombre`, `tipo` (`gravado`, `exento`, `excluido`), `tarifa`, `codigo_dian` | Se siembra con IVA 19%, IVA 5%, exento y excluido. Factus pide el código DIAN por línea |
+| `impuestos` | `id`, `empresa_id`, `nombre`, `tipo` (`gravado`, `exento`, `excluido`, `no_aplica`), `tarifa`, `codigo_dian` | Se siembra con no aplica, IVA 19%, IVA 5%, exento y excluido. Factus pide el código DIAN por línea |
 | `categorias` | `id`, `empresa_id`, `nombre`, `padre_id?` | |
 | `marcas` | `id`, `empresa_id`, `nombre` | |
-| `productos` | `id`, `empresa_id`, `categoria_id`, `marca_id?`, `nombre`, `impuesto_id`, `control` (`cantidad`, `serial`, `lote`), `fraccionable`, `tiene_variantes`, `controla_inventario`, `costo_fijo?`, `unidad_base`, `meses_garantia`, `activo` | Interruptores = nivel 2 de configuración. Ver reglas abajo |
+| `productos` | `id`, `empresa_id`, `categoria_id?`, `marca_id?`, `nombre`, `impuesto_id`, `control` (`cantidad`, `serial`, `lote`), `fraccionable`, `tiene_variantes`, `controla_inventario`, `costo_fijo?`, `unidad_base`, `meses_garantia`, `activo` | Interruptores = nivel 2 de configuración. Ver reglas abajo |
 | `variantes` | `id`, `empresa_id`, `producto_id`, `sku`, `atributos` (jsonb), `es_por_defecto`, `activa` | Todo producto tiene al menos una. `sku` único por empresa |
 | `presentaciones` | `id`, `empresa_id`, `variante_id`, `nombre`, `factor` | "Caja x12" → 12 |
-| `codigos_barras` | `empresa_id`, `codigo`, `variante_id`, `presentacion_id?` | **Único por empresa.** Escanear da un solo resultado |
+| `codigos_barras` | `id`, `empresa_id`, `codigo`, `variante_id`, `presentacion_id?`, `activo` | **Único por empresa** entre los activos. Escanear da un solo resultado |
 
 **Cómo se rastrea y se mide cada producto** (*decidido 2026-11-21*, reemplaza `maneja_serial` y
 `se_vende_por_peso`):
@@ -193,6 +193,10 @@ cualquier canal futuro. Busca en este orden y devuelve la primera coincidencia v
 2. Lista del cliente
 3. Lista base + sede
 4. Lista base
+
+La cantidad va en unidades base, y menos de una unidad (0,350 kg) usa el precio desde 1. Sin precio
+devuelve `NULL`; quien vende lo convierte en el error `sin_precio`. Implementado 2026-12-26 con los
+pasos 3 y 4; los pasos 1 y 2 entran con la tabla `clientes`.
 
 En v1 no hay precios especiales por cliente ni descuentos guardados. El descuento se da en la venta
 y queda en `venta_items.descuento`, con el usuario que lo dio.
@@ -483,6 +487,18 @@ Todas validan `empresa_actual()`, el rol, la sede del usuario y `empresa_puede_o
 - [x] **`consulta` no opera en una sede** — *decidido 2026-11-21:* `puede_operar_en_sede` da
       `false` para el rol `consulta`, aunque tenga la sede asignada: solo lee, no vende ni abre
       caja. Migración `20261121000500`.
+- [x] **Catálogo y precios** — *decidido 2026-12-26* (migraciones `20261226000100` a `000300`):
+      solo el `dueno` escribe, con la suscripción al día y desde funciones. El precio guardado es el
+      final que paga el cliente. `vigente_desde` y `vigente_hasta` son `timestamptz`, no fechas,
+      para que un cambio a mitad del día rija desde ese momento. `categoria_id` es opcional, porque
+      la importación por CSV no la trae. Un código de barras mal puesto se desactiva y queda libre.
+      Una empresa responsable de IVA tiene que escoger el impuesto de cada producto.
+- [x] **`costo_fijo` no se lee de la tabla** — *decidido 2026-12-26:* ningún rol de la API lo tiene
+      en sus grants; el dueño lo lee con `costo_fijo_de()`. Consecuencia: un `select *` sobre
+      `productos` falla, hay que nombrar las columnas.
+- [ ] **Cambiar `control` con movimientos** — *pendiente 2026-12-26:* hoy `editar_producto` deja
+      pasar un producto de `cantidad` a `serial`. La migración del inventario tiene que impedirlo
+      cuando el producto ya tenga movimientos.
 - [ ] **Login de vendedores sin correo** — *propuesta 2026-11-21:* usuario + PIN creados por el
       dueño, con un correo interno generado por la plataforma. ⚠️ Sin verificar que Supabase Auth
       lo permita bien (PIN corto vs. política de contraseñas). *Movido a la fase 2 (2026-11-21):* se
